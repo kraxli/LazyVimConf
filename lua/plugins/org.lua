@@ -1,0 +1,95 @@
+-- org.nvim (old org-nvimX.lua)
+local prefix = "<leader>o"
+local dir_org = (vim.g.dirPkd or ".") .. "/org"
+local file_path_gtd_actions = dir_org .. "/gtd-actions.org"
+local kos = require "kraxli.os"
+local open_actions = function() vim.cmd.edit(vim.fn.fnameescape(vim.fn.expand(file_path_gtd_actions))) end
+
+--- org list continuation (<CR> insert / o normal)
+local function org_list_keys(buf)
+  local function list_content()
+    local line = vim.api.nvim_get_current_line()
+    return line:match "^%s*[-+]%s+(.*)$" or line:match "^%s+%*%s+(.*)$" or line:match "^%s*%d+[.)]%s+(.*)$"
+  end
+  local function exit_empty_item(content)
+    if content and (vim.trim(content) == "" or content:match "^%[[ Xx%-]%]%s*$") then
+      vim.api.nvim_set_current_line ""
+      vim.api.nvim_win_set_cursor(0, { vim.fn.line ".", 0 })
+      return true
+    end
+  end
+  local function is_task_line()
+    local line = vim.api.nvim_get_current_line()
+    local content = line:match "^%*+%s+(.*)$" or list_content() or vim.trim(line)
+    return content:match "^TODO%f[%W]" or content:match "^DONE%f[%W]"
+  end
+  local function is_headline() return vim.api.nvim_get_current_line():match "^%*+%s" ~= nil end
+  local function org_return()
+    local line = vim.api.nvim_get_current_line()
+    if line:match "^%s*|" then
+      require("org").action "table_next_row"
+      return
+    end
+    local rest = line:sub(vim.fn.col ".")
+    if vim.trim(rest) == "" and (is_headline() or list_content()) then
+      require("org").action "meta_return"
+      return
+    end
+    vim.api.nvim_feedkeys(vim.keycode "<CR>", "n", false)
+  end
+  vim.keymap.set("i", "<CR>", function()
+    if is_task_line() then
+      vim.api.nvim_feedkeys(vim.keycode "<CR>", "n", false)
+      return
+    end
+    if exit_empty_item(list_content()) then return end
+    org_return()
+  end, { buffer = buf, silent = true, desc = "Continue Org list or exit empty item" })
+  vim.keymap.set("n", "o", function()
+    local content = list_content()
+    if is_task_line() then
+      vim.api.nvim_feedkeys("o", "n", false)
+    elseif exit_empty_item(content) then
+      vim.cmd.startinsert()
+    elseif content then
+      require("org").action "meta_return"
+    else
+      vim.api.nvim_feedkeys("o", "n", false)
+    end
+  end, { buffer = buf, silent = true, desc = "Open line or continue Org list" })
+end
+
+return {
+  "xheisenbugx/org.nvim",
+  main = "org",
+  event = "VeryLazy",
+  ft = "org",
+  -- stylua: ignore
+  keys = {
+    { prefix, "", desc = "+Orgmode" },
+    { prefix .. "o", open_actions, desc = "Open gtd-actions" },
+  },
+  init = function()
+    vim.api.nvim_create_user_command("OrgActions", open_actions, { desc = "Open gtd-actions.org" })
+    vim.api.nvim_create_autocmd("FileType", {
+      group = vim.api.nvim_create_augroup("kraxli_org_lists", { clear = true }),
+      pattern = "org",
+      desc = "Continue Org lists or exit empty items",
+      callback = function(args) org_list_keys(args.buf) end,
+    })
+  end,
+  opts = {
+    org_directory = dir_org,
+    -- old: `has "unix" and A or B` was always A; now a real OS check
+    agenda_files = { kos.is_unix and (vim.g.dirPkd or ".") .. "/**/*" or (vim.g.dirPkd or ".") .. "/org/**" },
+    default_notes_file = file_path_gtd_actions,
+    startup_folded = "showeverything",
+    capture = { templates = { t = { description = "Task", template = "* TODO %?\nSCHEDULED: %t" } } },
+    ui = { bullets = { "◉", "○", "✸", "✿" }, checkboxes = { " ", "", "✓" } },
+    mappings = {
+      prefix = prefix,
+      global = { agenda = prefix .. "a", capture = prefix .. "c" },
+      org = { set_tags = prefix .. ":", todo_next = prefix .. "t", todo_prev = prefix .. "T", open_at_point = prefix .. "O" },
+    },
+  },
+}

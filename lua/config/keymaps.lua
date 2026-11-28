@@ -1,3 +1,108 @@
 -- Keymaps are automatically loaded on the VeryLazy event
 -- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
--- Add any additional keymaps here
+--
+-- ONLY plugin-free mappings and overrides of LazyVim *core* keymaps live here.
+-- Plugin-specific mappings are defined in the plugin's file in lua/plugins/ (see CLAUDE.md).
+
+local map = vim.keymap.set
+local del = function(modes, lhs) pcall(vim.keymap.del, modes, lhs) end
+local utils = function() return require "kraxli.utils" end
+
+require "kraxli.commands"
+pcall(function() require("kraxli.confirm_popup").setup() end) -- popup for "Save changes?" prompts
+
+-- LazyVim core keymaps removed / moved --------------------------------------------
+del({ "i", "x", "n", "s" }, "<C-s>") -- keep native i_CTRL-S signature help (old config)
+del("n", "<leader>l") -- <leader>l = LSP group; Lazy -> <leader>pl
+del("n", "<leader>qq") -- <leader>q = quarto prefix; quit all -> <leader>Q
+-- (<leader>fn / <leader>ft are redefined in snacks.lua; LazyVim.safe_keymap_set then skips the core ones)
+del("i", "<A-j>")
+del("i", "<A-k>")
+
+map("n", "<leader>pl", "<cmd>Lazy<cr>", { desc = "Lazy" })
+map("n", "<leader>pu", function() require("lazy").update() end, { desc = "Lazy update" })
+map("n", "<leader>pS", function() require("lazy").sync() end, { desc = "Lazy sync" })
+map("n", "<leader>n", "<cmd>enew<cr>", { desc = "New File" })
+map("n", "<leader>N", "<cmd>tabnew<cr>", { desc = "New Tab" })
+
+-- autoformat toggles in the old order: uf = buffer, uF = global
+del("n", "<leader>uf")
+del("n", "<leader>uF")
+LazyVim.format.snacks_toggle(true):map "<leader>uf"
+LazyVim.format.snacks_toggle():map "<leader>uF"
+
+-- quit ------------------------------------------------------------------------------
+map("n", "<leader>Q", function() require("kraxli.confirm_popup").quit_all() end, { desc = "Quit all" })
+
+-- normal mode -------------------------------------------------------------------------
+map("n", "q", "<nop>", { desc = "(disabled; Q records)" })
+map("n", "Q", "q", { desc = "Record macro" })
+map("n", "gQ", "@q", { desc = "Play macro q" })
+map("n", "q:", ":", { desc = "Command line" })
+map("n", "c:", "q:", { desc = "Command-line window" })
+map("n", "X", "<nop>") -- old effective behaviour (see DEVIATIONS.md)
+map("n", "-", "<C-x>", { desc = "Decrement number" })
+map("n", "+", "<C-a>", { desc = "Increment number" })
+map("x", "-", "g<C-x>", { desc = "Decrement number" })
+map("x", "+", "g<C-a>", { desc = "Increment number" })
+map("n", "diw", "diwx", { desc = "Delete word and space" })
+map({ "n", "i" }, "<M-Right>", "<C-i>", { desc = "Move to next position" })
+map({ "n", "i" }, "<M-Left>", "<C-o>", { desc = "Move to previous position" })
+map("n", "<M-BS>", "<C-o>", { desc = "Move to previous position" })
+map("", "<F3>", function() utils().sys_app_open() end, { silent = true, desc = "Open with system app" })
+map("n", "<F4>", '"=strftime("%Y-%m-%d")<CR>P', { desc = "Time stamp" })
+map("i", "<F4>", '<C-R>=strftime("%Y-%m-%d")<CR>', { desc = "Time stamp" })
+map("n", "<C-z>", "<cmd>undo<cr>", { desc = "Undo" })
+map("n", "<leader>.", "<cmd>cd %:p:h<cr>", { desc = "Set CWD" })
+map("n", "<leader><CR>", '<Esc>/<++><CR>"_c4l', { desc = "Next Template" })
+map("n", "<leader>uo", "<C-w>o", { desc = "Only this window" })
+map("n", "<leader>uv", "<cmd>vert split<cr>", { desc = "Vertical split" })
+
+-- markdown emphasis (implemented directly, no surround plugin)
+map("n", "zb", '"zciw**<C-r>z**<Esc>', { desc = "Bold word" })
+map("n", "sb", '"zciw**<C-r>z**<Esc>', { desc = "Bold word" })
+map("n", "zi", '"zciw_<C-r>z_<Esc>', { desc = "Italic word" })
+map("x", "zb", '"zc**<C-r>z**<Esc>', { desc = "Bold selection" })
+map("x", "sb", '"zc**<C-r>z**<Esc>', { desc = "Bold selection" })
+map("x", "zi", '"zc_<C-r>z_<Esc>', { desc = "Italic selection" })
+
+-- visual / insert -------------------------------------------------------------------------
+map({ "v", "x" }, "<C-c>", "y", { desc = "Yank" })
+map("i", "jj", "<Esc>")
+map("i", "jk", "<Esc>")
+map("i", "<S-Tab>", "<C-V><Tab>", { desc = "Tab character" })
+
+-- insert abbreviations
+local abbrevs = {
+  mktmpl = function() return "<++>" end,
+  ldate = function() return os.date "%Y/%m/%d %H:%M:%S -" end,
+  ndate = function() return os.date "%Y-%m-%d" end,
+  xdate = function() return os.date "%m/%d/%y" end,
+  fdate = function() return os.date "%B %d, %Y" end,
+  Xdate = function() return os.date "%H:%M" end,
+  Fdate = function() return os.date "%H:%M:%S" end,
+}
+for lhs, fn in pairs(abbrevs) do
+  map("ia", lhs, fn, { expr = true, desc = "abbrev " .. lhs })
+end
+
+-- text objects: line (built in since nvim 0.13)
+if vim.fn.has "nvim-0.13" == 0 then
+  map({ "o", "x" }, "il", ":<C-u>normal! $v^<CR>", { silent = true, desc = "inside line" })
+  map({ "o", "x" }, "al", ":<C-u>normal! V<CR>", { silent = true, desc = "around line" })
+end
+
+-- terminal mode ---------------------------------------------------------------------------
+map("t", "<Esc>", "<C-\\><C-n>", { desc = "Terminal normal mode" })
+map("t", "jj", "<C-\\><C-n>", { desc = "Terminal normal mode" })
+map("t", "<C-n>", "<C-\\><C-n>", { desc = "Terminal normal mode" })
+map("t", "<C-BS>", "<C-\\><C-n>", { desc = "Terminal normal mode" })
+map("t", "<C-q>", "<C-\\><C-n>:q<CR>", { desc = "Terminal quit" })
+map("t", "<C-x>", "<C-\\><C-n>:bd!<CR>", { desc = "Terminal delete" })
+
+-- clipboard / whitespace -------------------------------------------------------------------
+map("n", "<leader>ya", function() utils().copy_absolute_path() end, { silent = true, desc = "Yank absolute path" })
+map("n", "<leader>yr", function() utils().copy_relative_path() end, { silent = true, desc = "Yank relative path" })
+map("n", "<leader>uW", "<cmd>keeppatterns %substitute/\\s\\+$//e<CR>", { desc = "Clear postspace" })
+map("n", "<leader>zw", "<cmd>keeppatterns %substitute/\\s\\+$//e<CR>", { desc = "Clear postspace" })
+map("n", "<leader>zb", function() utils().insert_list_bullet() end, { desc = "Set bullet" })

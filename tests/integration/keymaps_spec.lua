@@ -1,0 +1,138 @@
+T.boot()
+
+local function m(lhs, mode, buf)
+  local d = vim.fn.maparg(lhs, mode or "n", false, true)
+  if buf ~= nil and d.buffer ~= 1 then return {} end
+  return d
+end
+local function desc(lhs, mode) return m(lhs, mode).desc end
+local function has_desc(lhs, pat, mode)
+  local d = desc(lhs, mode)
+  ok(d and d:match(pat), ("%s (%s): desc %s does not match %s"):format(lhs, mode or "n", vim.inspect(d), pat))
+end
+local function unmapped(lhs, mode)
+  eq(true, vim.tbl_isempty(m(lhs, mode)), lhs .. " (" .. (mode or "n") .. ") should be unmapped: " .. vim.inspect(m(lhs, mode)))
+end
+
+describe("global keymaps", function()
+  it("core overrides", function()
+    unmapped("<C-s>", "i") -- native signature help
+    unmapped("<C-s>", "n")
+    unmapped("<leader>qq")
+    eq("<cmd>lazy<cr>", m("<leader>pl").rhs:lower())
+    eq("<cmd>enew<cr>", m("<leader>n").rhs:lower())
+    has_desc("<leader>Q", "Quit all")
+    has_desc("<leader>uf", "%(Buffer%)")
+    ok(not desc("<leader>uF"):match "%(Buffer%)", desc "<leader>uF")
+    eq("<c-\\><c-n>", m("<Esc>", "t").rhs:lower())
+    eq("<c-\\><c-n>", m("jj", "t").rhs:lower())
+    eq("<Esc>", m("jj", "i").rhs)
+    eq("q", m("Q").rhs)
+  end)
+  it("surround / flash", function()
+    unmapped("s")
+    unmapped("S")
+    has_desc("sa", "Add Surrounding")
+    has_desc("sd", "Delete Surrounding")
+    has_desc("sr", "Replace Surrounding")
+    has_desc("gs", "^Flash$")
+    has_desc("gS", "Flash Treesitter")
+  end)
+  it("prefix table owners", function()
+    has_desc("<leader>aa", "Antigravity")
+    has_desc("<leader>a<CR>", "Toggle AI CLI")
+    has_desc("<C-.>", "Toggle AI CLI")
+    has_desc("<Tab>", "Oil")
+    has_desc("<leader>br", "Move buffer left")
+    has_desc("<leader>bR", "Close buffers to the right")
+    has_desc("<leader>bs", "Scratch")
+    has_desc("<leader>ft", "Terminals")
+    has_desc("<leader>fn", "Notification History")
+    has_desc("<leader>tf", "Terminal float")
+    has_desc("<leader>tp", "Iron")
+    unmapped("<leader>tt") -- neotest moved
+    has_desc("<leader>Tt", "Run test")
+    has_desc("<leader>Td", "Debug test")
+    unmapped("<leader>td")
+    has_desc("<leader>m<CR>", "Overseer")
+    unmapped("<leader>ow")
+    has_desc("<leader>Rs", "Select Refactor")
+    unmapped("<leader>rs")
+    has_desc("<leader>rP", "python REPL")
+    has_desc("<leader>Ss", "Restore Session")
+    unmapped("<leader>qs")
+    has_desc("<leader>E", "Toggle Explorer Focus")
+    has_desc("<leader>xq", "Toggle quickfix")
+    has_desc("<leader>A<CR>", "Current")
+    has_desc("<leader>sx", "Replace current word")
+    has_desc("<leader>D<CR>", "CodeDiff")
+    has_desc("<leader>Du", "DBUI")
+    has_desc("<leader>gG", "Neogit")
+    has_desc("<leader>vv", "virtual environment")
+    has_desc("<leader>P", "Paste image")
+    has_desc("<leader>zt", "Toggle checkbox")
+    has_desc("<leader>zz", "Panel")
+    has_desc("<C-h>", "left window")
+    has_desc("<C-Up>", "Resize split up")
+    has_desc("z=", "Spell")
+    has_desc("<C-PageDown>", "Next buffer")
+    has_desc("ga", "Easy Align")
+    has_desc("<F8>", "Breakpoint")
+    has_desc("<leader>u(", "rainbow")
+  end)
+  it("no global normal map is a strict prefix of another (timeout clashes)", function()
+    local maps = {}
+    for _, k in ipairs(vim.api.nvim_get_keymap "n") do
+      maps[vim.keycode(k.lhs)] = k
+    end
+    local intended = { [vim.keycode "q"] = true, [vim.keycode "gc"] = true } -- gc: comment operator vs gcc/gco/gcO -- q is <nop>, `q:` maps to ':' (old config)
+    local clashes = {}
+    for lhs, k in pairs(maps) do
+      local real = (k.rhs and k.rhs ~= "") or k.callback
+      local group = k.desc and k.desc:match "^%+"
+      if real and not group and not intended[lhs] and not lhs:match "^<Plug>" and not k.lhs:match "<Plug>" then
+        for other in pairs(maps) do
+          if other ~= lhs and other:sub(1, #lhs) == lhs then
+            table.insert(clashes, vim.fn.keytrans(lhs) .. " < " .. vim.fn.keytrans(other) .. " [" .. tostring(k.desc) .. "]")
+          end
+        end
+      end
+    end
+    table.sort(clashes)
+    eq({}, clashes)
+  end)
+end)
+
+describe("buffer-local keymaps", function()
+  it("python: iron", function()
+    local buf = T.file("a.py", { "x = 1" })
+    has_desc("<leader>rl", "Send line")
+    eq(1, m("<leader>rl").buffer)
+    eq(true, vim.tbl_isempty(m("<leader>qp", "n", buf)), "no quarto keys in python")
+  end)
+  it("quarto: quarto runner + quarto prefix", function()
+    T.file("a.qmd", { "```{python}", "1", "```" })
+    eq("quarto", vim.bo.filetype)
+    has_desc("<leader>rl", "Quarto run line")
+    has_desc("<leader>qp", "Quarto preview")
+  end)
+  it("markdown: quarto prefix, preview, header keys", function()
+    T.file("a.md", { "# t" })
+    has_desc("<leader>qp", "Quarto preview")
+    has_desc("<leader>V", "Preview")
+    has_desc("<leader>zh", "Header promote")
+  end)
+  it("R: R.nvim keys, no shadowing bare keys, no insert <Space> maps", function()
+    if vim.fn.executable "R" ~= 1 then skip "R not installed" end
+    local buf = T.file("a.R", { "x <- 1" })
+    eq("r", vim.bo.filetype)
+    vim.wait(500)
+    eq("<Plug>RSendLine", m("<leader>rl", "n", buf).rhs)
+    for _, lhs in ipairs { "fa", "fc", "fd", "pp", "pd", "aa", "ao", "m", "r<Left>" } do
+      eq(true, vim.tbl_isempty(m(lhs, "n", buf)), lhs .. " must not be mapped in R buffers")
+    end
+    for _, k in ipairs(vim.api.nvim_buf_get_keymap(buf, "i")) do
+      ok(not vim.keycode(k.lhs):match "^ " and not k.lhs:match "^r<", "insert map " .. k.lhs)
+    end
+  end)
+end)

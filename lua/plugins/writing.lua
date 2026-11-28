@@ -1,0 +1,131 @@
+-- writing plugins (old writingX.lua + render-markdown*.lua)
+local utils = function() return require "kraxli.utils" end
+
+return {
+  {
+    "tpope/vim-abolish",
+    ft = { "markdown", "text", "vimwiki", "R", "r", "tex" },
+    config = function()
+      vim.cmd [[
+        Abolish {despa,sepe}rat{e,es,ed,ing,ely,ion,ions,or}  {despe,sepa}rat{}
+        Abolish {seperate} {separate}
+        Abolish {infal}{a,}{tion,ted} {infl}{a}{}
+        Abolish {ulita,ulit,utili,utli}mate {ulti}mate
+        Abolish {anly,anyla,anali}sis {analy}sis
+        Abolish {alos} {also}
+        Abolish {boostrap} {bootstrap}
+        Abolish {exlcl,exlc,exl}ud{e,ed} {excl}ud{}
+        Abolish tri{nag,ng}{el}{s} tri{ang}{le}{s}
+        Abolish {highlevel} {high-level}
+        Abolish {occurence} {occurrence}
+        Abolish {heterogen}{ous,ious} {heterogen}{eous}
+        Abolish {tain}ing{s} {train}ing{s}
+        Abolish {profit}{abe,abel} {profit}{able}
+        Abolish {ifrs, IfRS} {IFRS}
+        Abolish {ibrn, IBRN}{s} {IBNR}{s}
+        Abolish {experiance}{s} {experience}{s}
+        Abolish {dpylr} {dplyr}
+        Abolish {experiance} {experience}
+      ]]
+    end,
+  },
+  {
+    "iamcco/markdown-preview.nvim",
+    ft = { "markdown", "html", "text", "quarto" },
+    init = function()
+      vim.g.mkdp_auto_close = 0
+      vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("kraxli_md_preview", { clear = true }),
+        pattern = { "markdown", "tex", "text", "org", "quarto" },
+        desc = "Markdown-preview commands and keys",
+        callback = function(ev)
+          local cmd = function(name, rhs) vim.api.nvim_buf_create_user_command(ev.buf, name, rhs, { desc = rhs }) end
+          cmd("PreviewStart", "MarkdownPreview")
+          cmd("Pv", "MarkdownPreviewToggle")
+          cmd("PreviewClose", "MarkdownPreviewStop")
+          cmd("Pc", "MarkdownPreviewStop")
+          vim.keymap.set("n", "<leader>V", "<cmd>MarkdownPreviewToggle<CR>", { buffer = ev.buf, desc = "Preview" })
+        end,
+      })
+    end,
+  },
+  {
+    "MeanderingProgrammer/render-markdown.nvim",
+    opts = {
+      file_types = { "markdown", "quarto" },
+      completions = { lsp = { enabled = true } },
+      pipe_table = { enabled = false },
+      sign = { enabled = false },
+      checkbox = { enabled = false },
+      heading = { sign = false, icons = {} },
+    },
+    ft = { "markdown", "quarto" },
+  },
+  {
+    "Zeioth/markmap.nvim",
+    cmd = { "MarkmapOpen", "MarkmapSave", "MarkmapWatch", "MarkmapWatchStop" },
+    ft = "markdown",
+    opts = { hide_toolbar = "false" },
+  },
+  { "ellisonleao/glow.nvim", cmd = "Glow", opts = {} },
+  {
+    "HakonHarnes/img-clip.nvim",
+    ft = { "markdown", "quarto", "latex" },
+    cmd = { "PasteImage", "ImgClipDebug", "ImgClipConfig" },
+    -- stylua: ignore
+    keys = { { "<leader>P", "<CMD>PasteImage<CR>", desc = "Paste image from system clipboard" } },
+    opts = {
+      default = {
+        prompt_for_file_name = false,
+        drag_and_drop = { insert_mode = true },
+      },
+    },
+  },
+  {
+    "dkarter/bullets.vim",
+    ft = { "markdown", "plaintex", "text", "tex" },
+    init = function()
+      vim.g.bullets_enabled_file_types = { "markdown", "plaintex", "text", "tex" }
+      vim.g.bullets_delete_last_bullet_if_empty = 1
+      vim.g.bullets_auto_indent_after_colon = 1
+      vim.g.bullets_max_alpha_characters = 2
+      vim.g.bullets_renumber_on_change = 1
+      vim.g.bullets_nested_checkboxes = 1
+      vim.g.bullets_checkbox_markers = " .oOx"
+      vim.g.bullets_checkbox_partials_toggle = 1
+      vim.g.bullets_set_mappings = 0
+      vim.g.bullets_outline_levels = { "ROM", "ABC", "num", "abc", "rom", "std-" }
+      -- filetype-aware custom mappings (old raw global nmap block dropped; gD/gP moved in here)
+      vim.g.bullets_custom_mappings = {
+        { "imap", "<cr>", "<Plug>(bullets-newline)" },
+        { "noremap", "O", "k<Plug>(bullets-newline)" },
+        { "nmap", "o", "<Plug>(bullets-newline)" },
+        { "vmap", "gN", "<Plug>(bullets-renumber)" },
+        { "nmap", "gN", "<Plug>(bullets-renumber)" },
+        { "imap", "<C-t>", "<Plug>(bullets-demote)" },
+        { "nmap", ">>", "<Plug>(bullets-demote)" },
+        { "nmap", "> ", "<Plug>(bullets-demote)" },
+        { "vmap", ">", "<Plug>(bullets-demote)" },
+        { "nmap", "gD", "<Plug>(bullets-demote)" },
+        { "imap", "<C-d>", "<Plug>(bullets-promote)" },
+        { "nmap", "<<", "<Plug>(bullets-promote)" },
+        { "vmap", "<", "<Plug>(bullets-promote)" },
+        { "vmap", "< ", "<Plug>(bullets-promote)" },
+        { "nmap", "gP", "<Plug>(bullets-promote)" },
+      }
+    end,
+    -- stylua: ignore
+    keys = {
+      { "<leader>zt", function() utils().handle_checkbox_bullets() end, desc = "Toggle checkbox" },
+      { "<leader>zt", ":<C-u>lua require('kraxli.utils').handle_checkbox_range()<CR>", mode = "v", silent = true, desc = "Toggle checkbox" },
+    },
+  },
+  {
+    "dhruvasagar/vim-table-mode",
+    enabled = true,
+    init = function()
+      -- default prefix <leader>t clashes with the terminal keys (<leader>tf / <leader>td …)
+      vim.g.table_mode_map_prefix = "<localleader>t"
+    end,
+  },
+}

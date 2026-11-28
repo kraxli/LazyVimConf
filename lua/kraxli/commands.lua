@@ -1,0 +1,76 @@
+--- Plugin-free user commands and command-line abbreviations (from the old commands.lua + raw.lua).
+--- Plugin commands live in their plugin files (lua/plugins/*.lua).
+require "kraxli.vimfuncs"
+
+local cmd = vim.api.nvim_create_user_command
+local utils = function() return require "kraxli.utils" end
+
+-- quit -----------------------------------------------------------------------
+cmd("Q", "q", { desc = "Quit" })
+cmd("Qa", "qa", { desc = "Quit all" })
+
+-- text -----------------------------------------------------------------------
+cmd("HeaderPromote", "call Header_promote()", { desc = "Markdown header promote" })
+cmd("HeaderDemote", "call Header_demote()", { desc = "Markdown header demote" })
+vim.cmd [[command! -nargs=0 -range=% Number <line1>,<line2>s/^\s*\zs/\=(line('.') - <line1>+1).'. ']]
+cmd("WordCount", function()
+  -- old version fed "<c-g>" literally; use real keycodes
+  vim.api.nvim_feedkeys(vim.keycode "gvg<C-g><Esc>", "n", false)
+end, { range = true, desc = "Word count of the last visual selection" })
+
+-- paths ----------------------------------------------------------------------
+cmd("CopyPathAbs", function() utils().copy_absolute_path() end, { desc = "Copy absolute path" })
+cmd("CopyPathRel", function() utils().copy_relative_path() end, { desc = "Copy relative path" })
+cmd("ShowPathAbs", function() utils().show_absolute_path() end, { desc = "Show absolute path" })
+cmd("Pwd", function() utils().copy_dir() end, { desc = "Copy file directory" })
+cmd("CopyDir", function() utils().copy_dir(false) end, { desc = "Copy file directory" })
+cmd("CopyDirQuotes", function() utils().copy_dir(true) end, { desc = "Copy file directory (quoted)" })
+
+cmd("Cd2Nvim", function() vim.fn.chdir(vim.fn.stdpath "config") end, { desc = "cd to the nvim config" })
+
+-- personal files/dirs (need the lua/user/settings.lua globals; paths expanded at call time) -----
+local function edit(path_fn)
+  return function() vim.cmd.edit(vim.fn.fnameescape(vim.fn.expand(path_fn()))) end
+end
+local function cd(path_fn)
+  return function() vim.fn.chdir(vim.fn.expand(path_fn())) end
+end
+
+if rawget(_G, "dirGdrive") and rawget(_G, "fileIds") then
+  cmd("Ids", edit(function() return dirGdrive .. fileIds end), { desc = "Id file" })
+end
+if vim.g.dirOnedrive then
+  cmd("HelpVim", edit(function() return vim.g.dirOnedrive .. "VimWiki/VimCommands_learning_Vi_Vim.wiki" end), {})
+  cmd("Bash", edit(function() return vim.g.dirOnedrive .. "SoftwareTools/Linux/Shell/bash_summary.sh" end), {})
+  cmd("TBash", edit(function() return vim.g.dirOnedrive .. "SoftwareTools/Linux/Shell/bash_summary.sh" end), {})
+  cmd("Cd2D", cd(function() return vim.g.dirOnedrive .. "03_Coding/D" end), {})
+  cmd("Cd2Python", cd(function() return vim.g.dirOnedrive .. "03_Coding/Python" end), {})
+end
+if vim.g.dirDbox then
+  cmd("InstallLinux", edit(function() return vim.g.dirDbox .. "LinuxInstall/A_linux_mint_install_2025_woNvim.sh" end), {})
+  cmd("InstallNvim", edit(function() return vim.g.dirDbox .. "LinuxInstall/nvim_install.sh" end), {})
+end
+if vim.g.dirPkd then cmd("Cd2Pkd", cd(function() return vim.g.dirPkd end), {}) end
+cmd("Plugins", "edit /home/dave/.config/nvim/config/plugins.yaml", {})
+
+-- command-line abbreviations ---------------------------------------------------
+for lhs, rhs in pairs {
+  Q = "q",
+  Qa = "qa",
+  W = "w",
+  Wa = "wa",
+  ww = "w!",
+  wwa = "wa!",
+  X = "x",
+  Xa = "xa",
+  XA = "xA",
+  xx = "x!",
+  Xx = "x!",
+  XX = "x!",
+  xxa = "xa!",
+  qq = "q!",
+  qqa = "qa!",
+  ee = "e!",
+} do
+  vim.cmd(("cnoreabbrev <silent> %s %s"):format(lhs, rhs))
+end

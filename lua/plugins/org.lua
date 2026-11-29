@@ -86,10 +86,11 @@ return {
     startup_folded = "showeverything",
     capture = { templates = { t = { description = "Task", template = "* TODO %?\nSCHEDULED: %t" } } },
     ui = { bullets = { "◉", "○", "✸", "✿" }, checkboxes = { " ", "", "✓" } },
+    -- org.nvim default keymaps (user decision), except: open_at_point drops "<leader>oo" so the global
+    -- <leader>oo (open gtd-actions) also works inside org files
     mappings = {
       prefix = prefix,
-      global = { agenda = prefix .. "a", capture = prefix .. "c" },
-      org = { set_tags = prefix .. ":", todo_next = prefix .. "t", todo_prev = prefix .. "T", open_at_point = prefix .. "O" },
+      org = { open_at_point = { "<CR>", "gx" } },
     },
   },
 }

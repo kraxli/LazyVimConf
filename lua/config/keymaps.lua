@@ -14,7 +14,6 @@ pcall(function() require("kraxli.confirm_popup").setup() end) -- popup for "Save
 -- LazyVim core keymaps removed / moved --------------------------------------------
 del({ "i", "x", "n", "s" }, "<C-s>") -- keep native i_CTRL-S signature help (old config)
 del("n", "<leader>l") -- <leader>l = LSP group; Lazy -> <leader>pl
-del("n", "<leader>qq") -- <leader>q = quarto prefix; quit all -> <leader>Q
 -- (<leader>fn / <leader>ft are redefined in snacks.lua; LazyVim.safe_keymap_set then skips the core ones)
 del("i", "<A-j>")
 del("i", "<A-k>")
@@ -96,7 +95,6 @@ end
 map("t", "<Esc>", "<C-\\><C-n>", { desc = "Terminal normal mode" })
 map("t", "jj", "<C-\\><C-n>", { desc = "Terminal normal mode" })
 map("t", "<C-n>", "<C-\\><C-n>", { desc = "Terminal normal mode" })
-map("t", "<C-BS>", "<C-\\><C-n>", { desc = "Terminal normal mode" })
 map("t", "<C-q>", "<C-\\><C-n>:q<CR>", { desc = "Terminal quit" })
 map("t", "<C-x>", "<C-\\><C-n>:bd!<CR>", { desc = "Terminal delete" })
 

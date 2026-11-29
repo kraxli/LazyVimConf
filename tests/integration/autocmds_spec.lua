@@ -3,7 +3,7 @@ describe("autocmds", function()
   it("kraxli augroups exist", function()
     for _, g in ipairs {
       "kraxli_text_spell", "kraxli_term_insert", "kraxli_q_close", "kraxli_special_close", "kraxli_vd_cache",
-      "kraxli_text_files", "kraxli_prose_diagnostics", "kraxli_inlay_insert", "kraxli_autochdir",
+      "kraxli_text_files", "kraxli_prose_diagnostics", "kraxli_autochdir",
       "kraxli_iron", "kraxli_quarto", "kraxli_sidekick_esc", "kraxli_lazygit_esc", "kraxli_mini_snippets_stop",
       "kraxli_org_lists", "kraxli_prose_caps", "kraxli_oil",
     } do
@@ -32,6 +32,18 @@ describe("autocmds", function()
     vim.bo[buf].filetype = "sidekick_terminal"
     eq("<Esc>", vim.fn.maparg("<Esc>", "t", false, true).rhs)
     eq(1, vim.fn.maparg("<Esc>", "t", false, true).buffer)
+  end)
+  it("autochdir ignores URL buffers and files outside a project", function()
+    local before = vim.fn.getcwd()
+    local buf = vim.api.nvim_create_buf(true, false)
+    vim.api.nvim_buf_set_name(buf, "oil:///tmp/")
+    vim.api.nvim_set_current_buf(buf)
+    eq(before, vim.fn.getcwd())
+    local dir = vim.fn.tempname() -- no project markers
+    vim.fn.mkdir(dir, "p")
+    vim.fn.writefile({ "x" }, dir .. "/loose.txt")
+    vim.cmd.edit(dir .. "/loose.txt")
+    ok(vim.fn.resolve(vim.fn.getcwd()) ~= vim.fn.resolve(dir), "cd'd into a non-project dir")
   end)
   it("autochdir to the project root", function()
     local dir = vim.fn.tempname()

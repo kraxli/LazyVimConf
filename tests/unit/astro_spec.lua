@@ -1,81 +1,35 @@
 local A = require "kraxli.astro"
 
-describe("astro compat", function()
+describe("astro compat (oil only)", function()
+  it("exports only what oil.lua uses", function()
+    eq({ "buffer", "cmd", "extend_tbl", "get_icon", "patch_func" }, (function()
+      local k = vim.tbl_keys(A)
+      table.sort(k)
+      return k
+    end)())
+  end)
   it("extend_tbl deep-merges and accepts nils", function()
     eq({ a = 1, b = { c = 2, d = 3 } }, A.extend_tbl({ a = 1, b = { c = 1 } }, { b = { c = 2, d = 3 } }))
-    eq({ x = 1 }, A.extend_tbl(nil, { x = 1 }))
     eq({}, A.extend_tbl(nil, nil))
-  end)
-  it("list_insert_unique keeps order and skips duplicates", function()
-    eq({ "a", "b", "c" }, A.list_insert_unique({ "a", "b" }, { "b", "c", "a" }))
-    eq({ "x" }, A.list_insert_unique(nil, { "x" }))
   end)
   it("patch_func passes orig and args, tolerates nil orig", function()
     local f = A.patch_func(function(x) return x * 2 end, function(orig, x) return orig(x) + 1 end)
     eq(7, f(3))
     eq("ok", A.patch_func(nil, function(orig) orig() return "ok" end)())
   end)
-  it("with_file writes and reads", function()
-    local p = vim.fn.tempname()
-    A.with_file(p, "w", function(f) f:write "hello" end)
-    local content
-    A.with_file(p, "r", function(f) content = f:read "*a" end)
-    eq("hello", content)
-    local failed = false
-    A.with_file(p, "r", function() error "boom" end, function() failed = true end)
-    eq(true, failed)
-  end)
   it("cmd returns stdout or nil", function()
     eq("hi\n", A.cmd { "sh", "-c", "echo hi" })
     eq(nil, A.cmd { "sh", "-c", "exit 3" })
   end)
-  describe("set_mappings", function()
-    it("rhs string, spec table with desc, false deletes", function()
-      local buf = T.scratch {}
-      A.set_mappings({ n = { ["<leader>9a"] = "<cmd>echo 1<cr>", ["<leader>9b"] = { "<cmd>echo 2<cr>", desc = "two" } } }, { buffer = buf })
-      eq("<cmd>echo 1<cr>", vim.fn.maparg("<leader>9a", "n", false, true).rhs)
-      eq("two", vim.fn.maparg("<leader>9b", "n", false, true).desc)
-      A.set_mappings({ n = { ["<leader>9a"] = false } }, { buffer = buf })
-      eq("", vim.fn.maparg("<leader>9a", "n"))
-    end)
-    it("ia creates a buffer-local abbreviation", function()
-      T.scratch {}
-      A.set_mappings({ ia = { ["--"] = "–" } }, { buffer = true })
-      eq("–", vim.fn.maparg("--", "i", true, true).rhs)
-      A.set_mappings({ ia = { ["--"] = false } }, { buffer = true })
-      eq("", vim.fn.maparg("--", "i", true))
-    end)
+  it("buffer.wipe delegates to Snacks.bufdelete", function()
+    local got
+    _G.Snacks = { bufdelete = function(o) got = o end }
+    A.buffer.wipe(6, true)
+    _G.Snacks = nil
+    eq({ buf = 6, force = true, wipe = true }, got)
   end)
-  describe("buffer", function()
-    it("is_valid / has_filetype / is_large", function()
-      local buf = T.scratch({ "x" }, "lua")
-      eq(true, A.buffer.is_valid(buf))
-      eq(true, A.buffer.has_filetype(buf))
-      eq(false, A.buffer.is_large(buf))
-      vim.bo[buf].filetype = "bigfile"
-      eq(true, A.buffer.is_large(buf))
-      vim.bo[buf].filetype = ""
-      eq(false, A.buffer.has_filetype(buf))
-      local unlisted = vim.api.nvim_create_buf(false, true)
-      eq(false, A.buffer.is_valid(unlisted))
-    end)
-    it("close / wipe delegate to Snacks.bufdelete", function()
-      local got = {}
-      _G.Snacks = { bufdelete = function(o) table.insert(got, o) end }
-      A.buffer.close(5, true)
-      A.buffer.wipe(6, true)
-      _G.Snacks = nil
-      eq({ { buf = 5, force = true }, { buf = 6, force = true, wipe = true } }, got)
-    end)
-  end)
-  it("get_icon returns padded glyphs for all used names", function()
-    for _, n in ipairs { "DefaultFile", "FolderClosed", "FolderOpen", "FoldOpened", "FoldClosed", "Selected", "Clock" } do
-      ok(#A.get_icon(n) > 0, n)
-    end
+  it("get_icon returns padded glyphs for the names oil uses", function()
+    for _, n in ipairs { "DefaultFile", "FolderClosed" } do ok(#A.get_icon(n) > 0, n) end
     ok(A.get_icon("Selected", 2):match "  $")
-  end)
-  it("get_hlgroup returns hex colors", function()
-    vim.api.nvim_set_hl(0, "KraxliTest", { fg = "#112233" })
-    eq("#112233", A.get_hlgroup("KraxliTest").fg)
   end)
 end)

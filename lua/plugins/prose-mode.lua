@@ -1,8 +1,15 @@
 -- prose mode with vim-pencil (old prose_mode.lua)
-local prose_keymaps = {
-  n = { ["z+"] = { "[s1z=", desc = "Fix spelling with top correction" } },
-  ia = { ["--"] = "–", ["---"] = "—" },
-}
+local function set_prose_maps(on)
+  if on then
+    vim.keymap.set("n", "z+", "[s1z=", { buffer = true, desc = "Fix spelling with top correction" })
+    vim.cmd "inoreabbrev <buffer> -- –"
+    vim.cmd "inoreabbrev <buffer> --- —"
+  else
+    pcall(vim.keymap.del, "n", "z+", { buffer = true })
+    pcall(vim.cmd, "iunabbrev <buffer> --")
+    pcall(vim.cmd, "iunabbrev <buffer> ---")
+  end
+end
 
 local function configure_prose_mode(new_state)
   if new_state == nil then
@@ -11,21 +18,12 @@ local function configure_prose_mode(new_state)
     if vim.b.prose_mode == new_state then return end
     vim.b.prose_mode = new_state
   end
-  local astro = require "kraxli.astro"
   if vim.b.prose_mode then
     vim.cmd.Pencil()
-    astro.set_mappings(prose_keymaps, { buffer = true })
   else
     vim.cmd.NoPencil()
-    local off = {}
-    for mode, maps in pairs(prose_keymaps) do
-      off[mode] = {}
-      for lhs in pairs(maps) do
-        off[mode][lhs] = false
-      end
-    end
-    astro.set_mappings(off, { buffer = true })
   end
+  set_prose_maps(vim.b.prose_mode)
 end
 
 return {
@@ -55,7 +53,7 @@ return {
       callback = function(args)
         if
           vim.b.prose_mode
-          and require("kraxli.astro").buffer.is_valid(args.buf)
+          and vim.bo[args.buf].buflisted
           and vim.fn.search([[\v(%^|[.!?]\_s+|\_^\-\s|\_^title\:\s|\n\n)%#]], "bcnw") ~= 0
         then
           vim.v.char = string.upper(vim.v.char)

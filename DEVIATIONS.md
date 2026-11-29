@@ -20,7 +20,7 @@ Legend:
 | `<leader>C` | force close buffer | — | not mapped; use `<leader>bD` (LazyVim "delete buffer and window") or `:bd!` | Dropped |
 | `<leader>w` | save (AstroNvim default) | windows group | **windows group** (LazyVim); save with `:w` / `W` / `ww` abbreviations | Dropped |
 | `<leader>l` | LSP group | `:Lazy` | **LSP group** (old); Lazy on `<leader>pl` | LazyVim override + Moved |
-| `<leader>q` | disabled; quarto prefix | quit / session group | **quarto prefix** (buffer-local); `<leader>qq` removed | LazyVim override |
+| `<leader>q` | disabled; quarto prefix | quit / session group | **quarto prefix** (buffer-local); LazyVim `<leader>qq` Quit All kept (user decision 2026-11-29) | LazyVim override |
 | `<leader>qs/qS/ql/qd` | — (AstroNvim sessions were `<leader>S*`) | persistence sessions | `<leader>Ss` / `SS` / `Sl` / `Sd` | Moved |
 | `<leader>S` | sessions group (AstroNvim) | select scratch buffer | sessions; scratch select → `<leader>bS` | Moved |
 | `<leader>.` | set cwd to file dir | toggle scratch buffer | set cwd (old); scratch toggle → `<leader>bs` | Moved |
@@ -31,7 +31,7 @@ Legend:
 | neotest keys | `<leader>T*` | `<leader>t*` | `<leader>T*` (old layout: `Tt` nearest, `Tf` file, `Tp` project, …). LazyVim-only actions (attach, run last, stop, watch) not mapped | Moved |
 | `<leader>r*` | REPL prefix (iron / R / quarto) | refactoring.nvim | REPL (old); refactoring → `<leader>R*` | Moved |
 | `<leader>o*` | orgmode prefix | overseer (`ow`, `oo`, `ot`) | orgmode (old); overseer on `<leader>m*` (old) | LazyVim override |
-| `<leader>gG` | Neogit | lazygit (cwd) / gitui extra | Neogit (old); `util.gitui` extra removed | LazyVim override |
+| `<leader>gG` | Neogit | lazygit (cwd) / gitui extra | **lazygit (cwd)** (LazyVim; user uses lazygit most); Neogit → **`<leader>gN`** (`<S-Tab>` and `<leader>gn` commit unchanged); `util.gitui` extra removed | Moved |
 | `<leader>gB` | `:Git blame` (fugitive — not installed, so broken) | snacks git browse | git browse (LazyVim); blame via gitsigns `<leader>ghB` / `<leader>gb` | Fixed / Changed |
 | `<leader>gI` / `<leader>gP` | snacks gh issues / PRs | snacks gh issues (all) / PRs (all) | LazyVim's (also `<leader>gi`, `<leader>gp` for open ones) | Changed (superset) |
 | `<leader>br` / `<leader>bl` | move buffer left / right | close buffers right / left | move buffer (old); close right/left on `<leader>bR` / `<leader>bL` (old) | LazyVim override |
@@ -101,7 +101,7 @@ Also: LazyVim's lang.r hook (`<Enter>` = send line & down, `x` `<Enter>` = send 
 | codesettings.nvim | neoconf.nvim (`lsp.neoconf`) | both read `.vscode/settings.json`; neoconf also reads `.neoconf.json` |
 | nvim-notify (timeout 0) | snacks notifier (timeout 1000, bottom-up) | the old nvim-notify was shadowed by snacks notifier anyway |
 | toggleterm (`TermExec`, `toggle_term_cmd`) | `Snacks.terminal` via `lua/kraxli/term.lua` | affects visidata (iron, R `view_df`), `<leader>tP`, terminals, `utils.create_toggle_term` / `send_visual_lines_to_ipython*` |
-| AstroNvim helper APIs (`astrocore.*`, `astrocore.buffer.*`, `astroui.get_icon/get_hlgroup`) | `lua/kraxli/astro.lua` compat layer on bufferline/Snacks/LazyVim | same names and signatures; heirline `astroui.status.*` not ported |
+| AstroNvim helper APIs (`astrocore.*`, `astrocore.buffer.*`, `astroui.*`) | direct LazyVim/Snacks/bufferline/Neovim calls; `lua/kraxli/astro.lua` only keeps the five helpers oil.lua uses (`extend_tbl`, `patch_func`, `cmd`, `get_icon`, `buffer.wipe`) | heirline `astroui.status.*` not ported |
 | `utils.execute` / `sys_app_open` OS-specific openers (`xdg-open`/`open`/`explorer`/`Start-Process`) | `vim.ui.open` | cross-platform; PowerShell branch only as fallback |
 | overseer `strategy = "toggleterm"` | overseer default strategy | |
 | vim-illuminate (LazyVim extra the user had enabled) | snacks.words | `]]`/`[[` unchanged |
@@ -112,7 +112,7 @@ Also: LazyVim's lang.r hook (`<Enter>` = send line & down, `x` `<Enter>` = send 
 | mini.files (LazyVim extra) | oil.nvim (old config) | |
 | none-ls (LazyVim extra) | conform + nvim-lint | the old config explicitly disabled none-ls |
 | SchemaStore spec, sqls.nvim, nvim-vtsls, clangd_extensions, metals | LazyVim lang extras / not needed | julia, coursier and clangd are not installed |
-| noice.nvim (LazyVim default) | **disabled** → classic cmdline + blink cmdline completion | matches the old config (noice disabled). Noice's `<leader>sn*` keys disappear |
+| noice.nvim | **kept enabled** (LazyVim default): LazyVim command line, messages and notifications per user decision; the old config had noice disabled | only the old cmdline keymaps are carried over (on blink cmdline) |
 | AstroNvim rooter (`autochdir = true`) | LazyVim root detection + `kraxli_autochdir` BufEnter autocmd | same detector order; LazyVim itself never changes cwd |
 
 ## 4. Bugs in the old config that were fixed instead of replicated
@@ -161,11 +161,83 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
 `community.lua`. They are not ported, together with their keymaps, autocmds, commands and completion sources:
 
 - **Disabled:** vim-slime + vim-slime-cells, codecompanion.nvim, neorg, vim-wakatime, neo-img,
-  noice.nvim, none-ls, mason-null-ls, LuaSnip, org-bullets.nvim, nvim-metals.
+  none-ls, mason-null-ls, LuaSnip, org-bullets.nvim, nvim-metals.
 - **Not loaded:** avante (`avanteX.lua_`, including the blink `avante_*` sources and `Avante` filetype
   entries), codeium, copilot-chat, minuet, nvim-orgmode (`orgmode-nvimX.luaX`), astrocommunity
   `pack.markdown` + `vimtex` (`community.lua`).
 - `norg` filetype entries in the text/prose autocmds are dropped together with neorg.
+
+## 5b. LazyVim UI kept instead of AstroNvim (user decision)
+
+- Command line: noice popup cmdline + LazyVim blink cmdline completion; only the old cmdline keymaps kept.
+- Notifications: snacks notifier with LazyVim defaults (old: 1 s timeout, bottom-up).
+- LSP signature help: LazyVim/noice default (old: blink signature window always on).
+
+## 5c. Overlaps removed after the transition (user decision, 2026-11-29)
+
+- **Python formatting: ruff only.** conform `python = { "ruff_organize_imports", "ruff_format" }`; the
+  `formatting.black` extra and isort/black (old config) are gone. ruff also lints via its LSP.
+- **Markdown LSP: marksman only.** `markdown_oxide` (old config) is disabled (`enabled = false`, so
+  mason-lspconfig doesn't auto-enable the installed binary); `after/lsp/markdown_oxide.lua` removed.
+- **Virtual environments: uv.nvim only.** venv-selector (LazyVim lang.python, old config) is disabled;
+  `<leader>vv` now opens uv.nvim's venv picker (`<leader>ve` too); LazyVim's `<leader>cv` is gone.
+- **basedpyright progress hidden.** A noice route skips basedpyright's LSP progress messages (they popped up
+  constantly in the bottom-right corner while typing). Other servers' progress still shows.
+
+- **Markdown preview: markdown-preview.nvim only.** render-markdown (lang.markdown / old config) is disabled;
+  markmap and glow (old config) are not installed. Lost with render-markdown: in-buffer rendering and its
+  checkbox/callout completions.
+- **Commenting: LazyVim default.** The `coding.mini-comment` extra is removed; native `gc`/`gcc` +
+  ts-comments (LazyVim default) do the commenting.
+- **Project / cwd: one owner.** The `util.project` extra (unmaintained ahmedkhalf/project.nvim) is removed.
+  The `kraxli_autochdir` autocmd is the only thing that changes cwd: real files only (no URLs such as
+  `oil://`, no special buffers), never to `$HOME` or `/`, same markers as `vim.g.root_spec`. `<leader>fp` is
+  LazyVim's snacks projects picker (frecency, tab-local cd + session restore) using the same markers.
+  uv.nvim's `UVInit` / `UVAddDefaults` / `UVDeleteProject` now act on the current project root instead of the
+  directory nvim was started in.
+
+- **Git tools (user decision):** lazygit keeps all LazyVim keys (`<leader>gg` root, `<leader>gG` cwd) plus
+  `<leader>tl`; Neogit stays for status/commit on `<leader>gN` / `<S-Tab>` / `<leader>gn`; codediff, gitsigns
+  and the snacks gh pickers (`<leader>gi/gI/gp/gP`) stay. The `util.gh` extra (gh.nvim + litee,
+  `<leader>G…`) is removed: not in the old config and duplicates the snacks gh pickers.
+
+- **Quickfix: quicker.nvim only.** nvim-bqf (old config) is removed. Its preview and fuzzy filter are covered by
+  the snacks quickfix picker (`<leader>sq`); its `-` / `|` split keys are kept as qf-buffer maps
+  (`quickfix.lua`). bqf's sign marking / `zf` fzf filter are gone.
+- **Notes: telekasten → obsidian.nvim** (so telescope.nvim is no longer installed). Configured to match the old
+  telekasten setup: home `vim.g.dirPkd`, `daily/` (YYYY-MM-DD), `weekly/` (YYYY-Www), `templates/`
+  (`telekasten_base.md` for new notes, `{{title}}`/`{{date}}`/`{{uuid}}`), `img/` (`pasted_img_<timestamp>`,
+  `![](relative/path)`), `uuid-title` file names (`%Y%m%d-title`), plain `[[path]]` links incl. subdirs, no
+  frontmatter, no UI rendering, no buffer keymaps, notes created next to the current note. All `<leader>z…`
+  keys, `<c-space>`, insert `]]`, `:Tk` and the calendar keep their old meaning (`lua/kraxli/notes.lua` covers
+  weekly notes, telekasten's toggle_todo, yank link, find friends, image link/browse/preview, calendar
+  hooks and the panel). Differences:
+  - `:Tk` opens the `:Obsidian` command menu instead of the telekasten panel (`<leader>zz` is the panel).
+  - Daily notes contain one blank line instead of being 0-byte files.
+  - Following a missing `[[link]]` asks before creating the note (obsidian.nvim behaviour).
+  - Insert `]]` (markdown buffers) opens obsidian's note picker; typing `[[` also completes links.
+  - `<leader>zfd` / `<leader>zfw` use obsidian's note picker on `daily/` / `weekly/`.
+  - In note buffers obsidian.nvim's in-process LSP attaches next to marksman (both offer `[[` completion).
+  - obsidian.nvim only loads when the notes home exists (telekasten silently fell back to ".").
+
+- **org.nvim: default keymaps** (user decision, 2026-11-29). The old overrides are dropped: next/prev TODO
+  `<leader>ot`/`<leader>oT` → `cit`/`ciT` (and `<S-Right>`/`<S-Left>`), set tags `<leader>o:` → `<leader>ot`,
+  open at point `<leader>oO` → `<CR>` / `gx`. Exception: `open_at_point` leaves out org's default
+  `<leader>oo`, so the global `<leader>oo` (open gtd-actions) also works in org files. This also removes a
+  timeout clash: the old `<leader>oT` was a strict prefix of org's `<leader>oT…` table keys.
+
+## 5d. Legacy AstroNvim (Micah's astrocore) leftovers removed (user decision, 2026-11-29)
+
+- **Redundant with LazyVim, deleted (no behaviour change):** `mapleader`, `maplocalleader`, `splitkeep`,
+  diagnostics `severity_sort` / `update_in_insert` / `virtual_lines = false`, `codelens = false`, LSP `K` / `gD` keys.
+- **Filetypes dropped:** ansible, packer (`.pkr.hcl`), CloudFormation yaml detection, `/tmp/neomutt*`, `.mdx`,
+  `.j2`/`.jinja2`, `.nf`/`.nf.test` (+ the vim-language-nextflow plugin and the nextflow/packer icons),
+  `*/kitty/*.conf` → bash and `.env.*` → sh (Neovim's own `kitty` / `env` filetypes apply now). Kept:
+  `docker-compose.y(a)ml` → `yaml.docker-compose` and `qmd`/`rmd`/`Rmd` → quarto.
+- **Dropped:** the insert-mode inlay-hint toggle (astrolsp) and terminal `<C-BS>` (duplicate of `<Esc>`/`jj`/`<C-n>`).
+- **`<leader>qq`** (LazyVim "Quit All") is back; `<leader>Q` (quit with save popup) stays.
+- **Internal:** the AstroNvim helper layer is reduced to what oil.lua uses; the `q`-closes-buffer autocmd moved
+  to `snacks.lua` (it calls `Snacks.bufdelete`). No behaviour change.
 
 ## 6. Code organisation (no behaviour change)
 
@@ -192,8 +264,6 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   `./kitty/install-kittens.bash`), selected with `mux.backend` and `warn_if_unusable = false`. It only
   activates in a kitty with `allow_remote_control` + `listen_on`; there is no `~/.config/kitty/kitty.conf`
   yet, so kitty⇄nvim pane navigation was not active in the old setup either.
-- **`.env.*`** files get `filetype=sh` with priority 10 (Neovim now has a builtin `env` filetype that
-  would win otherwise).
 
 - `maplocalleader`: the old config used the AstroNvim default `,`. The new config uses `\` (LazyVim
   default, used by LazyVim extras and the R.nvim which-key groups). All old custom maps use

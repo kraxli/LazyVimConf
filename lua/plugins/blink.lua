@@ -80,7 +80,7 @@ return {
       opts.keymap["<M-c>"] = { copilot_action "dismiss" }
       opts.keymap["<M-a>"] = { copilot_action "toggle_auto_trigger" }
 
-      opts.signature = { enabled = true }
+      -- signature help: LazyVim default (noice), no forced blink signature popup
       opts.completion = opts.completion or {}
       opts.completion.ghost_text = { enabled = true }
 
@@ -91,12 +91,6 @@ return {
       end
       opts.sources.providers = vim.tbl_deep_extend("force", opts.sources.providers or {}, {
         path = { opts = { trailing_slash = false, show_hidden_files_by_default = true } },
-        cmdline = {
-          min_keyword_length = function(ctx)
-            if ctx.mode == "cmdline" and string.find(ctx.line, " ") == nil then return 2 end
-            return 0
-          end,
-        },
         emoji = { name = "Emoji", module = "blink-emoji", min_keyword_length = 1, score_offset = -1 },
         latex = { name = "latex_symbols", module = "blink.compat.source", score_offset = -1 },
         pandoc = { name = "pandoc_references", module = "cmp-pandoc-references.blink", score_offset = 10 },
@@ -110,27 +104,24 @@ return {
       git_per_filetype(opts, "git")
       git_per_filetype(opts, "conventional_commits")
 
-      -- command line (very important: old blinkX cmdline behaviour)
-      opts.cmdline = {
-        enabled = true,
-        completion = { menu = { auto_show = true }, ghost_text = { enabled = true } },
-        keymap = {
-          preset = "none",
-          ["<Up>"] = { "select_prev", "fallback" },
-          ["<C-k>"] = { "select_prev", "fallback" },
-          ["<Down>"] = { "select_next", "fallback" },
-          ["<C-j>"] = { "select_next", "fallback" },
-          ["<Tab>"] = { "show", "accept", "fallback" },
-          ["<Left>"] = { "cancel", "fallback" },
-          ["<ESC>"] = { "cancel", "fallback" },
-          ["<CR>"] = { "fallback" },
-          ["<Right>"] = {
-            function(cmp)
-              if cmp.is_ghost_text_visible() and not cmp.is_menu_visible() then return cmp.accept() end
-            end,
-            "show_and_insert",
-            "cancel",
-          },
+      -- command line: LazyVim's cmdline completion (noice UI); only the keymaps come from the old config
+      opts.cmdline = opts.cmdline or {}
+      opts.cmdline.keymap = {
+        preset = "none",
+        ["<Up>"] = { "select_prev", "fallback" },
+        ["<C-k>"] = { "select_prev", "fallback" },
+        ["<Down>"] = { "select_next", "fallback" },
+        ["<C-j>"] = { "select_next", "fallback" },
+        ["<Tab>"] = { "show", "accept", "fallback" },
+        ["<Left>"] = { "cancel", "fallback" },
+        ["<ESC>"] = { "cancel", "fallback" },
+        ["<CR>"] = { "fallback" },
+        ["<Right>"] = {
+          function(cmp)
+            if cmp.is_ghost_text_visible() and not cmp.is_menu_visible() then return cmp.accept() end
+          end,
+          "show_and_insert",
+          "cancel",
         },
       }
     end,

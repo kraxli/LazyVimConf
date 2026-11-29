@@ -24,7 +24,7 @@ return {
       lua = { "stylua" },
       sh = { "shfmt" },
       sql = { "sqlfluff" },
-      python = { "isort", "black" },
+      python = { "ruff_organize_imports", "ruff_format" }, -- ruff only (was isort + black)
     },
     formatters = {
       prettier = { options = { ft_parsers = { markdown = "markdown" } } },

@@ -5,12 +5,8 @@ return {
     opts = {
       diagnostics = {
         virtual_text = { current_line = true, severity = { min = vim.diagnostic.severity.HINT } },
-        virtual_lines = false,
         underline = false,
-        severity_sort = true,
-        update_in_insert = false,
       },
-      codelens = { enabled = false },
       servers = {
         ["*"] = {
           -- stylua: ignore
@@ -26,11 +22,10 @@ return {
             { "<leader>lD", function() Snacks.picker.diagnostics() end, desc = "Diagnostics" },
             { "<leader>li", function() Snacks.picker.lsp_config() end, desc = "LSP info" },
             { "<leader>lh", vim.lsp.buf.signature_help, desc = "Signature help", has = "signatureHelp" },
-            { "K", function() return vim.lsp.buf.hover() end, desc = "Hover symbol details" },
-            { "gD", vim.lsp.buf.declaration, desc = "Declaration of current symbol", has = "declaration" },
           },
         },
-        markdown_oxide = {},
+        marksman = {}, -- markdown LSP (lang.markdown)
+        markdown_oxide = { enabled = false }, -- would double marksman; also keeps mason-lspconfig from auto-enabling it
         typos_lsp = {},
         texlab = {
           -- stylua: ignore
@@ -48,8 +43,8 @@ return {
     keys = { { "<leader>pm", "<cmd>Mason<cr>", desc = "Mason" } },
     opts = {
       ensure_installed = {
-        "markdown-oxide", "typos-lsp", "marksman", "r-languageserver", "texlab", "taplo",
-        "selene", "shellcheck", "sqlfluff", "black", "isort", "prettier", "shfmt", "stylua",
+        "typos-lsp", "marksman", "r-languageserver", "texlab", "taplo",
+        "selene", "shellcheck", "sqlfluff", "ruff", "prettier", "shfmt", "stylua",
         "debugpy", "tree-sitter-cli", "markdownlint-cli2", "markdown-toc",
       },
     },

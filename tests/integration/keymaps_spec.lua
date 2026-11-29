@@ -18,7 +18,7 @@ describe("global keymaps", function()
   it("core overrides", function()
     unmapped("<C-s>", "i") -- native signature help
     unmapped("<C-s>", "n")
-    unmapped("<leader>qq")
+    has_desc("<leader>qq", "Quit All") -- LazyVim core, kept (user decision)
     eq("<cmd>lazy<cr>", m("<leader>pl").rhs:lower())
     eq("<cmd>enew<cr>", m("<leader>n").rhs:lower())
     has_desc("<leader>Q", "Quit all")
@@ -67,7 +67,12 @@ describe("global keymaps", function()
     has_desc("<leader>sx", "Replace current word")
     has_desc("<leader>D<CR>", "CodeDiff")
     has_desc("<leader>Du", "DBUI")
-    has_desc("<leader>gG", "Neogit")
+    has_desc("<leader>gG", "Lazygit %(cwd%)")
+    has_desc("<leader>gg", "Lazygit %(Root Dir%)")
+    has_desc("<leader>gN", "Neogit")
+    has_desc("<S-Tab>", "Neogit")
+    has_desc("<leader>gi", "GitHub Issues")
+    unmapped("<leader>Gpo") -- util.gh (gh.nvim) removed
     has_desc("<leader>vv", "virtual environment")
     has_desc("<leader>P", "Paste image")
     has_desc("<leader>zt", "Toggle checkbox")
@@ -104,6 +109,13 @@ describe("global keymaps", function()
 end)
 
 describe("buffer-local keymaps", function()
+  it("quickfix: - / | open entries in splits (old bqf keys)", function()
+    vim.fn.setqflist({ { filename = vim.fn.tempname(), lnum = 1, text = "x" } })
+    vim.cmd "copen"
+    has_desc("-", "Open in split")
+    has_desc("|", "Open in vsplit")
+    vim.cmd "cclose"
+  end)
   it("python: iron", function()
     local buf = T.file("a.py", { "x = 1" })
     has_desc("<leader>rl", "Send line")
@@ -121,6 +133,31 @@ describe("buffer-local keymaps", function()
     has_desc("<leader>qp", "Quarto preview")
     has_desc("<leader>V", "Preview")
     has_desc("<leader>zh", "Header promote")
+  end)
+  it("org: default keymaps, global <leader>oo kept, no buffer-local prefix clashes", function()
+    local buf = T.file("a.org", { "* TODO test", "- item" })
+    vim.wait(1000, function() return vim.fn.maparg("<leader>os", "n", false, true).buffer == 1 end)
+    has_desc("<leader>ot", "Set tags")
+    has_desc("cit", "Next TODO")
+    has_desc("<CR>", "Open link")
+    has_desc("<leader>oo", "gtd%-actions") -- global, not shadowed
+    eq(true, vim.tbl_isempty(m("<leader>oO", "n", buf)))
+    -- buffer-local maps that are a strict prefix of another buffer-local or global map
+    local all = {}
+    for _, k in ipairs(vim.api.nvim_get_keymap "n") do all[vim.keycode(k.lhs)] = k end
+    for _, k in ipairs(vim.api.nvim_buf_get_keymap(buf, "n")) do all[vim.keycode(k.lhs)] = k end
+    local clashes = {}
+    for _, k in ipairs(vim.api.nvim_buf_get_keymap(buf, "n")) do
+      local lhs = vim.keycode(k.lhs)
+      local real = ((k.rhs and k.rhs ~= "") or k.callback) and not (k.desc or ""):match "^%+"
+      if real and #lhs > 1 then
+        for other in pairs(all) do
+          if other ~= lhs and other:sub(1, #lhs) == lhs then table.insert(clashes, vim.fn.keytrans(lhs) .. " < " .. vim.fn.keytrans(other)) end
+        end
+      end
+    end
+    table.sort(clashes)
+    eq({}, clashes)
   end)
   it("R: R.nvim keys, no shadowing bare keys, no insert <Space> maps", function()
     if vim.fn.executable "R" ~= 1 then skip "R not installed" end

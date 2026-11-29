@@ -4,12 +4,13 @@ local default_packages = {
   "matplotlib", "polars", "pyarrow", "pyqt5", "visidata", "openpyxl",
   "ipython", "fastexcel", "great-tables", "xlsxwriter", "pandas",
 }
-local start_dir = vim.fn.getcwd()
+-- project dir at call time (old: cwd at startup); follows the autochdir/project root
+local function project_dir() return LazyVim.root() end
 local uv_project_files = { "pyproject.toml", "uv.lock", ".venv", ".python-version" }
 
-local function in_start_dir(cmd) return "cd " .. vim.fn.shellescape(start_dir) .. " && " .. cmd end
+local function in_start_dir(cmd) return "cd " .. vim.fn.shellescape(project_dir()) .. " && " .. cmd end
 local function uv_add_defaults_cmd() return "uv add " .. table.concat(vim.tbl_map(vim.fn.shellescape, default_packages), " ") end
-local function has_project() return vim.fn.filereadable(start_dir .. "/pyproject.toml") == 1 end
+local function has_project() return vim.fn.filereadable(project_dir() .. "/pyproject.toml") == 1 end
 local function check_uv()
   if vim.fn.executable "uv" == 1 then return true end
   vim.notify("uv not found on PATH", vim.log.levels.ERROR)
@@ -18,6 +19,7 @@ end
 
 local function default_modules()
   if not check_uv() then return end
+  local start_dir = project_dir()
   if not has_project() then
     return vim.notify("No uv project in " .. start_dir .. "; use UVInit first", vim.log.levels.WARN)
   end
@@ -26,6 +28,7 @@ end
 
 local function uv_init()
   if not check_uv() then return end
+  local start_dir = project_dir()
   if has_project() then
     vim.notify("uv project exists in " .. start_dir .. "; adding default packages only", vim.log.levels.INFO)
     require("uv").run_command(in_start_dir(uv_add_defaults_cmd()))
@@ -35,6 +38,7 @@ local function uv_init()
 end
 
 local function delete_project()
+  local start_dir = project_dir()
   local existing = vim.tbl_filter(function(f) return vim.uv.fs_stat(start_dir .. "/" .. f) ~= nil end, uv_project_files)
   if #existing == 0 then return vim.notify("No uv project files in " .. start_dir, vim.log.levels.WARN) end
   local prompt = "Delete uv project in " .. start_dir .. " (" .. table.concat(existing, ", ") .. ")?"
@@ -64,6 +68,14 @@ return {
     { prefix .. "M", default_modules, desc = "UV add default modules" },
     { prefix .. "D", delete_project, desc = "UV delete project" },
     { prefix .. "u", function() Snacks.picker.pick "uv_commands" end, desc = "UV commands (selection)" },
+    {
+      prefix .. "v",
+      function()
+        require "uv" -- make sure the uv pickers are registered
+        Snacks.picker.pick "uv_venv"
+      end,
+      desc = "Activate virtual environment",
+    },
   },
   config = function()
     require("uv").setup {

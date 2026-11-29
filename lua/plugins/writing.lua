@@ -49,25 +49,9 @@ return {
       })
     end,
   },
-  {
-    "MeanderingProgrammer/render-markdown.nvim",
-    opts = {
-      file_types = { "markdown", "quarto" },
-      completions = { lsp = { enabled = true } },
-      pipe_table = { enabled = false },
-      sign = { enabled = false },
-      checkbox = { enabled = false },
-      heading = { sign = false, icons = {} },
-    },
-    ft = { "markdown", "quarto" },
-  },
-  {
-    "Zeioth/markmap.nvim",
-    cmd = { "MarkmapOpen", "MarkmapSave", "MarkmapWatch", "MarkmapWatchStop" },
-    ft = "markdown",
-    opts = { hide_toolbar = "false" },
-  },
-  { "ellisonleao/glow.nvim", cmd = "Glow", opts = {} },
+  -- markdown preview: only markdown-preview.nvim (user decision); render-markdown (lang.markdown),
+  -- markmap and glow (old config) are not used
+  { "MeanderingProgrammer/render-markdown.nvim", enabled = false },
   {
     "HakonHarnes/img-clip.nvim",
     ft = { "markdown", "quarto", "latex" },

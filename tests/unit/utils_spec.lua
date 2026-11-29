@@ -211,12 +211,11 @@ describe("utils", function()
     ok(vim.iter(qf):any(function(e) return e.lnum == 1 and e.text:match "msg" end), vim.inspect(qf))
   end)
 
-  it("show_backlinks calls telekasten", function()
-    local called = false
-    package.loaded.telekasten = { show_backlinks = function() called = true end }
+  it("show_backlinks runs :Obsidian backlinks", function()
+    local cmd
+    stub(vim, "cmd", function(c) cmd = c end)
     U.show_backlinks()
-    package.loaded.telekasten = nil
-    eq(true, called)
+    eq("Obsidian backlinks", cmd)
   end)
 
   it("create_undo is a no-op outside insert mode", function()

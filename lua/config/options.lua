@@ -9,8 +9,6 @@ dir_vd_temp = "~/.vd_temp/" -- from global_vars.lua (used by visidata helpers)
 local kos = require "kraxli.os"
 
 -- globals ---------------------------------------------------------------------
-vim.g.mapleader = " "
-vim.g.maplocalleader = "\\"
 vim.g.autoformat = false
 vim.g.lazyvim_picker = "snacks"
 vim.g.ai_cmp = false
@@ -39,7 +37,6 @@ opt.showbreak = "↪ "
 opt.swapfile = false
 opt.wrap = true
 opt.relativenumber = false
-opt.splitkeep = "screen"
 opt.spellfile = vim.fn.stdpath "config" .. "/spell/en.utf-8.add"
 opt.thesaurus = vim.fn.stdpath "config" .. "/spell/mthesaur.txt"
 -- 'magic' stays at Neovim's default (on); the old `magic = false` was dropped on purpose.
@@ -59,48 +56,18 @@ if kos.is_win then
   end
 end
 
--- filetypes -------------------------------------------------------------------
-local function yaml_ft(_, bufnr)
-  local buf_text = table.concat(vim.api.nvim_buf_get_lines(bufnr, 0, -1, false), "\n")
-  if vim.regex("AWSTemplateFormatVersion:"):match_str(buf_text) then
-    return "yaml.cfn"
-  else
-    return "yaml"
-  end
-end
-
+-- filetypes ---------------------------------------------------------------------
+-- (Micah's ansible / packer / CloudFormation / neomutt / mdx / jinja / nextflow / kitty / .env rules were
+-- dropped; Neovim detects kitty.conf and .env.* itself)
 vim.filetype.add {
   extension = {
-    mdx = "markdown.mdx",
-    nf = "nextflow",
-    ["nf.test"] = "nextflow",
     qmd = "quarto",
     rmd = "quarto",
     Rmd = "quarto",
-    yaml = yaml_ft,
-    yml = yaml_ft,
-    j2 = "jinja",
-    jinja2 = "jinja",
-    jinja = "jinja",
   },
   filename = {
+    -- Neovim only says "yaml"; LazyVim's docker extra needs yaml.docker-compose
     ["docker-compose.yaml"] = "yaml.docker-compose",
     ["docker-compose.yml"] = "yaml.docker-compose",
-  },
-  pattern = {
-    ["%.env%.[%w_.-]+"] = { "sh", { priority = 10 } }, -- beat the builtin "env" filetype
-    [".*%.pkr.*%.hcl"] = "hcl.packer",
-    [".*/kitty/.+%.conf"] = "bash",
-    ["/tmp/neomutt.*"] = "markdown",
-    [".*/defaults/.*%.ya?ml"] = "yaml.ansible",
-    [".*/host_vars/.*%.ya?ml"] = "yaml.ansible",
-    [".*/group_vars/.*%.ya?ml"] = "yaml.ansible",
-    [".*/group_vars/.*/.*%.ya?ml"] = "yaml.ansible",
-    [".*/playbook.*%.ya?ml"] = "yaml.ansible",
-    [".*/playbooks/.*%.ya?ml"] = "yaml.ansible",
-    [".*/roles/.*/tasks/.*%.ya?ml"] = "yaml.ansible",
-    [".*/roles/.*/handlers/.*%.ya?ml"] = "yaml.ansible",
-    [".*/tasks/.*%.ya?ml"] = "yaml.ansible",
-    [".*/molecule/.*%.ya?ml"] = "yaml.ansible",
   },
 }

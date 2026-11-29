@@ -2,7 +2,7 @@ T.boot()
 describe("plugin smoke", function()
   for _, p in ipairs {
     { "oil.nvim", "oil" }, { "iron.nvim", "iron.core" }, { "sidekick.nvim", "sidekick" }, { "quarto-nvim", "quarto" },
-    { "telekasten.nvim", "telekasten" }, { "grug-far.nvim", "grug-far" }, { "quicker.nvim", "quicker" },
+    { "obsidian.nvim", "obsidian" }, { "grug-far.nvim", "grug-far" }, { "quicker.nvim", "quicker" },
     { "smart-splits.nvim", "smart-splits" }, { "neogit", "neogit" }, { "overseer.nvim", "overseer" },
     { "uv.nvim", "uv" }, { "org.nvim", "org" },
   } do

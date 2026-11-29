@@ -1,10 +1,11 @@
--- neogit + codediff (old neogit.lua / codediff.lua)
+-- git tools: lazygit (LazyVim keys, kept fully: <leader>gg / <leader>gG / <leader>tl), gitsigns (hunks/blame),
+-- Neogit (status/commit; old neogit.lua), codediff (diffs/history/conflicts; old codediff.lua),
+-- snacks gh pickers (<leader>gi/gI/gp/gP). util.gh (gh.nvim + litee) is not used.
 local prefix = "<leader>D"
 
 local function get_default_branch()
-  local astro = require "kraxli.astro"
   for _, origin in ipairs { "origin/main", "origin/master" } do
-    if astro.cmd({ "git", "rev-parse", "--verify", origin }, false) then return origin end
+    if vim.system({ "git", "rev-parse", "--verify", origin }, { text = true }):wait().code == 0 then return origin end
   end
   vim.notify("Unable to identify an origin branch", vim.log.levels.WARN)
 end
@@ -15,7 +16,7 @@ return {
     cmd = "Neogit",
     -- stylua: ignore
     keys = {
-      { "<leader>gG", function() vim.cmd.Neogit() end, desc = "Neogit" },
+      { "<leader>gN", function() vim.cmd.Neogit() end, desc = "Neogit" }, -- old <leader>gG; that key stays LazyVim's "Lazygit (cwd)"
       { "<S-Tab>", function() vim.cmd.Neogit() end, desc = "Neogit" },
       { "<leader>gn", function() vim.cmd.Neogit "commit" end, desc = "New Git commit" },
     },

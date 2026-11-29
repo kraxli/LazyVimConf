@@ -1,4 +1,4 @@
--- snacks.nvim: picker extras, terminals, spelling, image hover, notifier, dashboard
+-- snacks.nvim: picker extras, terminals, spelling, image hover, dashboard (notifier: LazyVim defaults)
 -- (old snacks.lua + snacksX.lua + terminal keys from astrocore/AstroNvim defaults)
 
 local spell_opts = {
@@ -18,8 +18,13 @@ return {
     opts = {
       dashboard = { enabled = true },
       indent = { enabled = false },
-      notifier = { timeout = 1000, top_down = false },
       picker = {
+        sources = {
+          -- <leader>fp (LazyVim): same project markers as vim.g.root_spec / the autochdir autocmd
+          projects = {
+            patterns = { ".git", "pyproject.toml", "uv.lock", "_darcs", ".hg", ".bzr", ".svn", "Makefile", "package.json" },
+          },
+        },
         win = {
           preview = { wo = { number = false, relativenumber = false, signcolumn = "no", foldcolumn = "0" } },
         },
@@ -91,6 +96,16 @@ return {
       { "<C-'>", function() Snacks.terminal.toggle(nil, { cwd = LazyVim.root() }) end, mode = { "n", "t" }, desc = "Toggle terminal" },
     },
     init = function()
+      -- q closes normal file buffers (old autocmdsX auto_bufdelete); special buffers keep LazyVim's close_with_q
+      vim.api.nvim_create_autocmd("BufWinEnter", {
+        group = vim.api.nvim_create_augroup("kraxli_q_close", { clear = true }),
+        desc = "q deletes the buffer",
+        callback = function(ev)
+          if vim.bo[ev.buf].buftype == "" then
+            vim.keymap.set("n", "q", function() Snacks.bufdelete() end, { buffer = ev.buf, desc = "Delete buffer" })
+          end
+        end,
+      })
       -- lazygit handles <Esc> itself
       vim.api.nvim_create_autocmd("TermOpen", {
         group = vim.api.nvim_create_augroup("kraxli_lazygit_esc", { clear = true }),

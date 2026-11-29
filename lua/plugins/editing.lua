@@ -12,8 +12,7 @@ return {
     main = "rainbow-delimiters.setup",
     opts = {
       condition = function(bufnr)
-        local buf = require("kraxli.astro").buffer
-        return buf.is_valid(bufnr) and not buf.is_large(bufnr)
+        return vim.api.nvim_buf_is_valid(bufnr) and vim.bo[bufnr].buflisted and vim.bo[bufnr].filetype ~= "bigfile"
       end,
     },
     -- stylua: ignore

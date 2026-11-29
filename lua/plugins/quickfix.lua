@@ -1,4 +1,16 @@
--- quicker.nvim + nvim-bqf (old quicker.lua / bqf.lua)
+-- quickfix: quicker.nvim (old quicker.lua). nvim-bqf (old bqf.lua) is dropped: its preview + fuzzy filter
+-- are covered by the snacks quickfix picker (<leader>sq); its `-` / `|` split keys are kept below.
+
+--- open the quickfix/loclist entry under the cursor in a split ("split") or vsplit ("vsplit")
+---@param how "split"|"vsplit"
+local function open_entry(how)
+  local idx = vim.fn.line "."
+  local is_loc = vim.fn.getwininfo(vim.api.nvim_get_current_win())[1].loclist == 1
+  vim.cmd "wincmd p"
+  vim.cmd(how)
+  vim.cmd((is_loc and "ll " or "cc ") .. idx)
+end
+
 return {
   {
     "stevearc/quicker.nvim",
@@ -14,13 +26,16 @@ return {
         { "<", function() require("quicker").collapse() end, desc = "Collapse quickfix context" },
       },
     },
-  },
-  {
-    "kevinhwang91/nvim-bqf",
-    ft = "qf",
-    opts = {
-      preview = { auto_preview = false },
-      func_map = { split = "-", vsplit = "|" },
-    },
+    init = function()
+      vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("kraxli_qf_split", { clear = true }),
+        pattern = "qf",
+        desc = "Open quickfix entries in splits (old nvim-bqf func_map)",
+        callback = function(ev)
+          vim.keymap.set("n", "-", function() open_entry "split" end, { buffer = ev.buf, desc = "Open in split" })
+          vim.keymap.set("n", "|", function() open_entry "vsplit" end, { buffer = ev.buf, desc = "Open in vsplit" })
+        end,
+      })
+    end,
   },
 }

@@ -51,8 +51,9 @@ function M.pandoc2(file_ext)
   vim.cmd(cmd)
 end
 
---- Show telekasten backlinks (was called by <leader>zB but missing in the old utils)
-function M.show_backlinks() require("telekasten").show_backlinks() end
+--- Show backlinks of the current note (was called by <leader>zB but missing in the old utils;
+--- telekasten was replaced by obsidian.nvim)
+function M.show_backlinks() vim.cmd "Obsidian backlinks" end
 
 -- }}}
 

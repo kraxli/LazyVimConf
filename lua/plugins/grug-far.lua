@@ -1,6 +1,6 @@
 -- grug-far: search/replace (old grug-far.lua), keys fitted into LazyVim's <leader>s group
 local grug = function() return require "kraxli.grug" end
-local is_valid = function() return require("kraxli.astro").buffer.is_valid() end
+local is_valid = function() return vim.bo.buflisted end
 
 return {
   "MagicDuck/grug-far.nvim",

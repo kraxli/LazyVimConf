@@ -23,20 +23,6 @@ autocmd({ "BufWinEnter", "WinEnter", "TermOpen" }, {
   command = "startinsert",
 })
 
--- q closes normal file buffers (special buffers: LazyVim's lazyvim_close_with_q)
-autocmd("BufWinEnter", {
-  group = augroup "q_close",
-  desc = "q deletes the buffer",
-  callback = function(ev)
-    if vim.bo[ev.buf].buftype == "" then
-      vim.keymap.set("n", "q", function() require("kraxli.astro").buffer.close(0) end, {
-        buffer = ev.buf,
-        desc = "Delete buffer",
-      })
-    end
-  end,
-})
-
 -- extra close keys in special buffers
 autocmd("FileType", {
   group = augroup "special_close",
@@ -96,32 +82,21 @@ autocmd({ "FileType", "BufWinEnter" }, {
   end,
 })
 
--- hide inlay hints while typing
-autocmd("InsertEnter", {
-  group = augroup "inlay_insert",
-  desc = "Disable inlay hints on insert",
-  callback = function(ev)
-    local filter = { bufnr = ev.buf }
-    if vim.lsp.inlay_hint and vim.lsp.inlay_hint.is_enabled(filter) then
-      vim.lsp.inlay_hint.enable(false, filter)
-      autocmd("InsertLeave", {
-        buffer = ev.buf,
-        once = true,
-        callback = function() vim.lsp.inlay_hint.enable(true, filter) end,
-      })
-    end
-  end,
-})
-
--- AstroNvim rooter.autochdir: cd to the project root of normal file buffers
+-- Project cwd (single owner; replaces AstroNvim rooter.autochdir and project.nvim):
+-- on entering a real file, cd to its project root (same rules as LazyVim's pickers/terminals,
+-- vim.g.root_spec). Skips special buffers, URLs (oil://, term://, fugitive://), files outside a
+-- project (root = $HOME or /), and no-op changes. vim.fn.chdir respects tab-local dirs set by
+-- the projects picker (<leader>fp), so both work together.
 autocmd("BufEnter", {
   group = augroup "autochdir",
   desc = "Change cwd to the project root",
   callback = function(ev)
-    if vim.bo[ev.buf].buftype ~= "" or vim.api.nvim_buf_get_name(ev.buf) == "" then return end
+    local name = vim.api.nvim_buf_get_name(ev.buf)
+    if vim.bo[ev.buf].buftype ~= "" or name == "" or name:match "^%a[%w+.-]*://" then return end
     local ok, root = pcall(LazyVim.root, { buf = ev.buf })
-    if ok and root and root ~= "" and vim.fn.isdirectory(root) == 1 and root ~= vim.fn.getcwd() then
-      vim.fn.chdir(root)
-    end
+    if not ok or not root or root == "" or vim.fn.isdirectory(root) == 0 then return end
+    root = vim.fs.normalize(root)
+    if root == vim.fs.normalize(vim.env.HOME or "") or root == "/" then return end
+    if root ~= vim.fs.normalize(vim.fn.getcwd()) then vim.fn.chdir(root) end
   end,
 })

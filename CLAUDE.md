@@ -108,14 +108,32 @@ no overlapping or duplicate keymaps. Actual plugin files (they differ slightly f
 | `iron.lua`, `r.lua`, `quarto.lua`, `uv.lua`, `venv-selector.lua`, `dap.lua` | REPL / data science |
 | `lsp.lua` (lspconfig + mason), `conform.lua`, `lint.lua`, `treesitter.lua`, `sql.lua` (DBUI key) | language tooling |
 | `neotest.lua`, `refactoring.lua`, `overseer.lua` | LazyVim extras remapped |
-| `org.lua`, `telekasten.lua`, `writing.lua`, `prose-mode.lua` | notes / writing |
-| `git.lua` (neogit + codediff), `quickfix.lua` (quicker + bqf), `neogen.lua`, `editing.lua` (easy-align, rainbow, matchup), `misc.lua`, `json5.lua`, `auto-save.lua` | misc |
-| `disabled.lua` | noice off |
+| `org.lua`, `obsidian.lua` (was telekasten; + `lua/kraxli/notes.lua`), `writing.lua`, `prose-mode.lua` | notes / writing |
+| `git.lua` (neogit + codediff), `quickfix.lua` (quicker), `neogen.lua`, `editing.lua` (easy-align, rainbow, matchup), `misc.lua`, `json5.lua`, `auto-save.lua` | misc |
 
 Decisions made during implementation (all in DEVIATIONS.md): vim-table-mode prefix `<localleader>t`,
 DBUI on `<leader>Du`, quarto runner keys win over iron keys in quarto buffers, telekasten insert `]]`
 only in markdown, overseer v2 command replacements. Group keys use a `+…` description (which-key convention,
 and the keymap test relies on it).
+
+### Later user decisions (2026-11-29)
+
+ruff is the only Python formatter/import sorter (no black/isort, `formatting.black` extra removed); marksman is
+the only markdown LSP (`markdown_oxide = { enabled = false }`); uv.nvim is the only venv manager
+(venv-selector disabled, `<leader>vv` → uv venv picker); noice hides basedpyright progress messages
+(`lua/plugins/noice.lua`); markdown preview = markdown-preview.nvim only (render-markdown disabled, no
+markmap/glow); commenting = LazyVim default (mini-comment extra removed); project/cwd = the `kraxli_autochdir`
+autocmd only (util.project extra removed, `<leader>fp` = snacks projects picker with the same markers, uv.nvim
+commands use the current project root); git = lazygit with all LazyVim keys (the user's main git tool) +
+Neogit on `<leader>gN`/`<S-Tab>`/`<leader>gn` + codediff + gitsigns + snacks gh pickers (util.gh extra removed).
+quickfix = quicker.nvim only (nvim-bqf removed, `-`/`|` split keys kept, preview via `<leader>sq`);
+notes = obsidian.nvim configured like the old telekasten (`lua/plugins/obsidian.lua` + `lua/kraxli/notes.lua`,
+same `<leader>z` keys, folders, file names, templates and plain links; telescope and telekasten removed).
+org = org.nvim default keymaps except `open_at_point = { "<CR>", "gx" }`.
+legacy cleanup (DEVIATIONS §5d): Micah's filetypes/inlay toggle/`<C-BS>` and LazyVim-redundant settings removed,
+`<leader>qq` back, `lua/kraxli/astro.lua` only serves oil.lua, the `q`-close autocmd lives in `snacks.lua`.
+The "Filetypes" section and the astro/`<leader>qq` rows below are superseded by this.
+Open: blink insert ghost text + copilot ghost text overlap (left as is for now).
 
 ## Extras (`lazyvim.json`)
 
@@ -301,13 +319,12 @@ lazy-loads the plugin. Use these mechanisms:
 | `<leader>D` | codediff | `D<CR>` open, `Dh` file history, `DH` branch history, `Do` vs origin |
 | `<leader>e` / `<leader>E` | neo-tree | `E` = toggle focus neo-tree ↔ previous window (old); LazyVim's cwd explorer stays on `<leader>fE` |
 | `<leader>f` | find (snacks) | adds `fj` jumps, `fs` spelling, `f/` buffer lines, `fu`/`fx` resume, `fo` smart, `ft` **terminal list** (overrides LazyVim terminal), `fS` colorschemes, `fn` **notification history** (overrides LazyVim new file) |
-| `<leader>g` | git | `gg` lazygit (LazyVim), `gG` **Neogit**, `gn` Neogit commit, `gi/gI/gp/gP` snacks gh (LazyVim, same as old `gI`/`gP`) |
-| `<leader>G` | gh.nvim (util.gh extra) | unchanged |
+| `<leader>g` | git | all LazyVim lazygit keys (`gg` root, `gG` cwd) + LazyVim's snacks git pickers; **`gN` Neogit** (moved from old `gG`), `gn` Neogit commit, `gi/gI/gp/gP` snacks gh (LazyVim, same as old `gI`/`gP`) |
 | `<leader>i` | snacks image hover | closes on CursorMoved |
 | `<leader>l` | **LSP** (AstroNvim layout) | `lf` format (`:Format`), `lI` ConformInfo, `lu` references, plus AstroNvim defaults `la` action, `lr` rename, `lR` references, `ls` doc symbols, `lG` workspace symbols, `ld` line diag, `lD` diagnostics picker, `li` LspInfo, `lh` signature; texlab: `lB` build, `lF` forward search (buffer-local). LazyVim's `<leader>l` (Lazy) moves to `<leader>pl` |
 | `<leader>m` | overseer | `ma` quick action, `mi` info, `mk` Compile, `mK` AutoCompile, `m<CR>` toggle, `mp` Present, `mr` run, `mv`/`mV` ViewOut, `mw` WatchRun. Remove LazyVim overseer `<leader>ow/oo/ot` |
 | `<leader>n` / `<leader>N` | new file / new tab | old; overrides LazyVim notification history (→ `<leader>fn`) |
-| `<leader>o` | orgmode | `oo` gtd-actions file, `oa` agenda, `oc` capture, org buffer keys `o:`, `ot`, `oT`, `oO` |
+| `<leader>o` | orgmode | org.nvim **default** keymaps (`oa` agenda, `oc` capture, `ot` tags, `os` schedule, … ; `cit`/`ciT` TODO state, `<CR>`/`gx` open at point) + global `oo` gtd-actions file (org's default `<leader>oo` open-at-point is left out) |
 | `<leader>p` | packages | `pl` Lazy, `pu` Lazy update, `pS` Lazy sync, `pm` Mason |
 | `<leader>P` | img-clip paste image | |
 | `<leader>q` | **quarto (buffer-local)** | `qp` preview, `qc` close, `qu` update, `qa` activate, `qh` help, `qd` diagnostics. Delete LazyVim `<leader>qq` and persistence `<leader>qs/qS/ql/qd` |
@@ -430,25 +447,17 @@ deleted here with `pcall(vim.keymap.del, …)`):
 - `<leader>ya`, `<leader>yr`: `kraxli.utils.copy_absolute_path()` / `copy_relative_path()`.
 - `<leader>uW`, `<leader>zw`: `keeppatterns %substitute/\s\+$//e`.
 
-### Command line (`c` mode) — very important
+### Command line (`c` mode)
 
-- Disable noice.nvim (`{ "folke/noice.nvim", enabled = false }`). The old config had noice disabled,
-  and the classic bottom cmdline with blink cmdline completion is the intended UX.
-- blink cmdline keys:
-
-  | Key | Action |
-  |---|---|
-  | `<Up>` / `<C-k>` | `select_prev`, fallback |
-  | `<Down>` / `<C-j>` | `select_next`, fallback |
-  | `<Tab>` | `show`, `accept`, fallback |
-  | `<Left>` | `cancel`, fallback |
-  | `<Esc>` | `cancel`, fallback |
-  | `<CR>` | fallback (no accept) |
-  | `<Right>` | accept ghost text if visible and menu hidden, else `show_and_insert`, else `cancel` |
-
-- blink cmdline settings: `completion.menu.auto_show = true`, `ghost_text.enabled = true`,
-  `cmdline` provider `min_keyword_length = 2` until the first space, then 0.
-- Don't port the broken old `c` `<Esc>` mapping (its rhs was a literal string); blink's `<Esc>` = cancel/fallback replaces it.
+**User decision (2026-11-28): the command line works as in LazyVim, not AstroNvim.**
+- noice.nvim stays enabled (popup cmdline, messages, search). blink's cmdline completion uses LazyVim's
+  settings (menu auto-shows for `:` only, ghost text, no preselect).
+- Only the old **cmdline keymaps** are kept, applied to blink's cmdline: `<Up>`/`<C-k>` prev,
+  `<Down>`/`<C-j>` next, `<Tab>` show/accept, `<Left>`/`<Esc>` cancel, `<CR>` fallback, `<Right>`
+  accept ghost text / show_and_insert / cancel. They work the same in noice's popup cmdline.
+- Notifications (snacks notifier) and LSP signature help use LazyVim's defaults (the old
+  `timeout = 1000`, `top_down = false` and blink `signature.enabled = true` are dropped).
+- The `q:`→`:` / `c:`→`q:` remaps and the cnoreabbrevs stay (they aren't UI).
 - cnoreabbrevs go in `lua/kraxli/commands.lua` (plugin-free): `Q→q`, `Qa→qa`, `W→w`, `Wa→wa`,
   `ww→w!`, `wwa→wa!`, `X→x`, `Xa→xa`, `XA→xA`, `xx/Xx/XX→x!`, `xxa→xa!`, `qq→q!`, `qqa→qa!`, `ee→e!`.
   Keep them as real `cnoreabbrev <silent>` so they only expand at the start of the command line.

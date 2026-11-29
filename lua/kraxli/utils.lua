@@ -20,6 +20,14 @@ function M.copy_relative_path()
 end
 
 --- Yank absolute path
+--- Copy text (characterwise) to the unnamed register and the system clipboard; short notification.
+---@param text string
+function M.copy(text)
+  vim.fn.setreg('"', text, "v")
+  vim.fn.setreg("+", text, "v")
+  vim.notify(text, vim.log.levels.INFO, { title = "Copied" })
+end
+
 function M.copy_absolute_path()
   local path = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":p") or ""
   vim.fn.setreg("+", path)

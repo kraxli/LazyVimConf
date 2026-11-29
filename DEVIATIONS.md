@@ -253,6 +253,7 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
 - `CLAUDE.md` rewritten as a concise current-state guide (the migration plan lives on in this file's history).
 - **Thinner, instant indent-scope line:** mini.indentscope `symbol = "▏"` (LazyVim uses `"│"`) and
   `draw = { delay = 0, animation = none }` (default: 100 ms delay + growing animation) — user requests.
+  No indent-scope line in `org` and `markdown` buffers (`vim.b.miniindentscope_disable`) — user request.
 - **`<leader>fw` restored:** AstroNvim's "Find words" (`Snacks.picker.grep()`, grep in cwd). LazyVim's
   `<leader>/` / `<leader>sg` (grep in project root) stay.
 
@@ -278,6 +279,42 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   inside the vault (old: every markdown file); vim-abolish on the first insert in its filetypes (old: on
   opening them); org.nvim on `.org` files, `:Org` and its global keys (old: VeryLazy); quicker.nvim on the
   `qf` filetype and `<leader>xq`/`xl` (old: VeryLazy). Behaviour is unchanged once loaded.
+
+- **Completion: nothing preselected** (user request; = old AstroNvim default): blink
+  `completion.list.selection = { preselect = false, auto_insert = true }`. `<CR>` inserts a newline unless an
+  item was picked with `<Down>`/`<C-j>`/`<Tab>` (LazyVim preselects the first item, so `<CR>` accepted it).
+
+- **Snappier keys** (user request): `timeoutlen = 200` (LazyVim 300, old AstroNvim 500) — shorter wait after
+  keys that start a longer mapping (`jj`/`jk`, `]]`, `q`, `>` …); which-key popup `delay` 50 ms (default 200;
+  plugin popups 0).
+
+- **`q:` no longer mapped** (user request; old: `q:` → `:`): it made `q` (close buffer) wait for
+  `timeoutlen`. `q` now acts instantly; command history via `<leader>:` (snacks picker), the
+  command-line window stays on `c:`. The mapping is kept commented out in keymaps.lua.
+
+- **Copy / paste in the command-line window** (`q:` / `c:`; user request): `<C-c>` copies the command under
+  the cursor (normal) or the selection (visual); `<C-v>` pastes (normal / visual / insert). Replaces the
+  built-in `<C-c>` ("continue on the command line") and `<C-v>` (visual block / literal insert, use `<C-q>`)
+  in that window only.
+
+- **`<C-c>` copies in snacks pickers** (user request): copies the selected entry (e.g. a command in
+  `<leader>:`) to the clipboard and keeps the picker open; snacks default: `<C-c>` closes it (`<Esc>` still does).
+  In the picker's normal mode `yy` does the same (default: yanks the search text). Both copy all marked entries
+  (`<Tab>`, `<C-a>`) one per line if any (snacks' yank: only the current one). `v`/`V` in the search field's
+  normal mode jump into the list and start a selection there; `y`/`<C-c>` copy the selected range.
+- **`<C-c>` on the command line** (`:` and searches; user request) copies the text typed so far and keeps
+  editing (default: abort; `<Esc>` still aborts).
+
+- **`<leader>fc` = commands, `<leader>fC` = config files, `<leader>fk` = keymaps** (user request; LazyVim:
+  `fc` = config files; commands / keymaps stay on `<leader>sC` / `<leader>sk` too).
+
+- **org.nvim `<leader>oC` toggles the column view** (user request; org.nvim's `column_view` key only opens /
+  redraws it, `q` closes): closes an open overlay or table column view, else opens one.
+
+- **Web-link snippet in markdown / org** (user request; new): typing `))` at the start of a word inserts
+  `[text](url)` / `[[url][text]]` as a snippet (text first, then URL); visual `<leader>zL` turns the
+  selection into a link. A URL in the clipboard is filled in. No insert mapping (an `InsertCharPre`
+  autocmd), so `)` never waits and `(foo (bar))` is unaffected. Code: lua/kraxli/links.lua + mini.lua.
 
 ## 6. Code organisation (no behaviour change)
 

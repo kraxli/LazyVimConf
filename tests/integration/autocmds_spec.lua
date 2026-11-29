@@ -54,4 +54,22 @@ describe("autocmds", function()
     vim.wait(200)
     eq(vim.fn.resolve(dir), vim.fn.resolve(vim.fn.getcwd()))
   end)
+  it("<C-c> copies / <C-v> pastes in the command-line window", function()
+    local stub_setreg = {}
+    local orig = vim.fn.setreg
+    vim.fn.setreg = function(r, v, t) stub_setreg[r] = v return 0 end -- never touch the real clipboard
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_set_current_buf(buf)
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "echo 'one'", "edit foo.txt" })
+    vim.api.nvim_exec_autocmds("CmdwinEnter", { buffer = buf })
+    vim.api.nvim_win_set_cursor(0, { 2, 0 })
+    vim.fn.maparg("<C-c>", "n", false, true).callback()
+    vim.fn.setreg = orig
+    eq("edit foo.txt", stub_setreg['"'])
+    eq("y", vim.fn.maparg("<C-c>", "x", false, true).rhs)
+    eq("p", vim.fn.maparg("<C-v>", "n", false, true).rhs)
+    eq("P", vim.fn.maparg("<C-v>", "x", false, true).rhs)
+    ok(vim.fn.maparg("<C-v>", "i", false, true).buffer == 1, "insert <C-v> is buffer-local")
+    vim.api.nvim_buf_delete(buf, { force = true })
+  end)
 end)

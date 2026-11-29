@@ -75,6 +75,11 @@ return {
 
       opts.completion = opts.completion or {}
       opts.completion.ghost_text = { enabled = true }
+      -- like the old AstroNvim setup: nothing preselected, so <CR> inserts a newline unless an item was
+      -- picked (<Down>/<C-j>/<Tab>); moving through the list inserts the item (LazyVim: first item preselected)
+      opts.completion.list = vim.tbl_deep_extend("force", opts.completion.list or {}, {
+        selection = { preselect = false, auto_insert = true },
+      })
 
       opts.sources = opts.sources or {}
       opts.sources.default = opts.sources.default or {}

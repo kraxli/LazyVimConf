@@ -100,3 +100,20 @@ autocmd("BufEnter", {
     if root ~= vim.fs.normalize(vim.fn.getcwd()) then vim.fn.chdir(root) end
   end,
 })
+
+-- Copy / paste in the command-line window (q: / c:), like <C-c> = yank in visual mode elsewhere.
+-- <C-c> replaces the built-in one there ("continue on the command line with this line") in normal/visual
+-- mode; insert mode keeps it. Normal mode copies the command under the cursor without the line break.
+-- <C-v> pastes (replaces visual-block / insert-literal there; <C-q> still does both).
+autocmd("CmdwinEnter", {
+  group = augroup "cmdwin_copy",
+  desc = "<C-c> copies / <C-v> pastes in the command-line window",
+  callback = function(ev)
+    vim.keymap.set("n", "<C-c>", function() require("kraxli.utils").copy(vim.api.nvim_get_current_line()) end,
+      { buffer = ev.buf, desc = "Copy command" })
+    vim.keymap.set("x", "<C-c>", "y", { buffer = ev.buf, desc = "Copy selection" })
+    vim.keymap.set("n", "<C-v>", "p", { buffer = ev.buf, desc = "Paste" })
+    vim.keymap.set("x", "<C-v>", "P", { buffer = ev.buf, desc = "Paste over selection" })
+    vim.keymap.set("i", "<C-v>", '<C-r><C-o>"', { buffer = ev.buf, desc = "Paste" })
+  end,
+})

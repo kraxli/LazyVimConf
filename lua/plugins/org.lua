@@ -59,6 +59,19 @@ local function org_list_keys(buf)
   end, { buffer = buf, silent = true, desc = "Open line or continue Org list" })
 end
 
+--- Toggle org.nvim's column view (its own <prefix>C only opens / redraws it; `q` closes it):
+--- close the table view (orgcolumns split in this tab) or the overlay view (its buffer keys are
+--- described "org columns: …"), else open it.
+local function toggle_column_view()
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "orgcolumns" then return vim.api.nvim_win_close(win, true) end
+  end
+  for _, m in ipairs(vim.api.nvim_buf_get_keymap(0, "n")) do
+    if (m.desc or ""):find("^org columns:") then return require("org.columns").quit() end
+  end
+  require("org.columns").open()
+end
+
 return {
   "xheisenbugx/org.nvim",
   main = "org",
@@ -89,6 +102,14 @@ return {
       desc = "Continue Org lists or exit empty items",
       callback = function(args) org_list_keys(args.buf) end,
     })
+    vim.api.nvim_create_autocmd("FileType", {
+      group = vim.api.nvim_create_augroup("kraxli_org_columns", { clear = true }),
+      pattern = "org",
+      desc = "<leader>oC toggles the org column view",
+      callback = function(args)
+        vim.keymap.set("n", prefix .. "C", toggle_column_view, { buffer = args.buf, desc = "Toggle column view" })
+      end,
+    })
   end,
   opts = {
     org_directory = dir_org,
@@ -102,7 +123,8 @@ return {
     -- <leader>oo (open gtd-actions) also works inside org files
     mappings = {
       prefix = prefix,
-      org = { open_at_point = { "<CR>", "gx" } },
+      -- column_view: replaced by the <leader>oC toggle (FileType autocmd in init)
+      org = { open_at_point = { "<CR>", "gx" }, column_view = false },
     },
   },
 }

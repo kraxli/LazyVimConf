@@ -8,6 +8,37 @@ local spell_opts = {
   confirm = "item_action",
 }
 local spell = function() Snacks.picker.spelling(spell_opts) end
+
+--- Picker action: copy the entries to the clipboard (one per line): a v/V range in the list window, else the
+--- marked entries (<Tab>, <C-a>), else the entry under the cursor. snacks' own "yank" copies only the latter.
+local function picker_copy(picker)
+  local items = {}
+  local mode = vim.fn.mode()
+  if mode:find "^[vV\22]" and vim.api.nvim_get_current_buf() == picker.list.win.buf then
+    vim.cmd("normal! " .. mode:sub(1, 1)) -- leave visual mode (sets '< and '>)
+    local from, to = vim.fn.line "'<", vim.fn.line "'>"
+    for row = math.min(from, to), math.max(from, to) do
+      local it = picker.list:get(picker.list:row2idx(row))
+      if it then items[#items + 1] = it end
+    end
+  else
+    items = picker:selected { fallback = true }
+  end
+  local lines = {}
+  for _, it in ipairs(items) do
+    local v = type(it.data) == "string" and it.data or it.text
+    if v then lines[#lines + 1] = v end
+  end
+  if #lines > 0 then require("kraxli.utils").copy(table.concat(lines, "\n")) end
+end
+
+--- Picker action (normal mode in the search field): jump into the list and start a v / V selection there
+local function picker_visual(how)
+  return function(picker)
+    picker:focus "list"
+    vim.cmd("normal! " .. how)
+  end
+end
 local term = function(position)
   return function() Snacks.terminal(nil, { cwd = LazyVim.root(), win = { position = position } }) end
 end
@@ -19,6 +50,7 @@ return {
       dashboard = { enabled = true },
       indent = { enabled = false },
       picker = {
+        actions = { kraxli_copy = picker_copy, kraxli_visual = picker_visual "v", kraxli_visual_line = picker_visual "V" },
         sources = {
           -- <leader>fp (LazyVim): same project markers as vim.g.root_spec / the autochdir autocmd
           projects = {
@@ -26,6 +58,25 @@ return {
           },
         },
         win = {
+          -- copy instead of close (<Esc> still closes), like <C-c> = yank elsewhere:
+          --   <C-c> / yy        copy the marked entries (<Tab>, <C-a>) or the one under the cursor
+          --   v / V (normal)    jump into the list and select a range; then y / <C-c> copies it
+          -- p/P (normal) paste into the search field as usual
+          input = {
+            keys = {
+              ["<C-c>"] = { "kraxli_copy", mode = { "n", "i" } },
+              ["yy"] = { "kraxli_copy", mode = "n" },
+              ["v"] = { "kraxli_visual", mode = "n" },
+              ["V"] = { "kraxli_visual_line", mode = "n" },
+            },
+          },
+          list = {
+            keys = {
+              ["<C-c>"] = { "kraxli_copy", mode = { "n", "x" } },
+              ["yy"] = "kraxli_copy",
+              ["y"] = { "kraxli_copy", mode = "x" },
+            },
+          },
           preview = { wo = { number = false, relativenumber = false, signcolumn = "no", foldcolumn = "0" } },
         },
       },
@@ -44,6 +95,10 @@ return {
       { "<leader>fn", function() Snacks.picker.notifications() end, desc = "Notification History" },
       { "<leader>fj", function() Snacks.picker.jumps() end, desc = "Jump list" },
       { "<leader>fw", function() Snacks.picker.grep() end, desc = "Find words" }, -- AstroNvim default (grep in cwd)
+      -- user request: fc = commands (LazyVim: config files, moved to fC), fk = keymaps (also on sC / sk)
+      { "<leader>fc", function() Snacks.picker.commands() end, desc = "Find commands" },
+      { "<leader>fC", LazyVim.pick.config_files(), desc = "Find config file" },
+      { "<leader>fk", function() Snacks.picker.keymaps() end, desc = "Find keymaps" },
       { "<leader>fs", spell, desc = "Spell suggestions" },
       { "<leader>f/", function() Snacks.picker.lines() end, desc = "Buffer Lines" },
       { "<leader>fu", function() Snacks.picker.resume() end, desc = "Resume last" },
@@ -121,12 +176,14 @@ return {
   },
   {
     "folke/which-key.nvim",
-    -- popup navigation: Down/<C-j> + Up/<C-k> scroll, Left/<C-h> back (lua/kraxli/whichkey.lua)
+    -- popup cursor: Down/<C-j> + Up/<C-k> move, <CR>/<C-l> run, Left/<C-h> back (lua/kraxli/whichkey.lua)
     init = function()
       LazyVim.on_load("which-key.nvim", function() require("kraxli.whichkey").setup() end)
     end,
     opts = {
       plugins = { spelling = { enabled = false } }, -- z= uses the snacks picker
+      -- popup after 50 ms (default 200; plugin popups like marks/registers stay instant)
+      delay = function(ctx) return ctx.plugin and 0 or 50 end,
       spec = {
         { "<leader>p", group = "packages" },
         { "<leader>y", group = "yank" },

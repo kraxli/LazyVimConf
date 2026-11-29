@@ -37,8 +37,12 @@ map("n", "<leader>Q", function() require("kraxli.confirm_popup").quit_all() end,
 map("n", "q", "<nop>", { desc = "(disabled; Q records)" })
 map("n", "Q", "q", { desc = "Record macro" })
 map("n", "gQ", "@q", { desc = "Play macro q" })
-map("n", "q:", ":", { desc = "Command line" })
+-- `q:` -> ":" (old config) made `q` wait timeoutlen before closing a buffer; command history: <leader>:
+-- map("n", "q:", ":", { desc = "Command line" })
 map("n", "c:", "q:", { desc = "Command-line window" })
+-- <C-c> on the command line (: / search) copies what is typed so far and keeps editing (default: abort;
+-- <Esc> still aborts). <C-v> keeps the terminal's paste / literal insert.
+map("c", "<C-c>", function() require("kraxli.utils").copy(vim.fn.getcmdline()) end, { desc = "Copy command line" })
 map("n", "X", "<nop>") -- old effective behaviour (see DEVIATIONS.md)
 map("n", "-", "<C-x>", { desc = "Decrement number" })
 map("n", "+", "<C-a>", { desc = "Increment number" })

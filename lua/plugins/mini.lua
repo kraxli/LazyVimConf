@@ -49,6 +49,52 @@ return {
       opts.mappings = { expand = "", jump_next = "", jump_prev = "", stop = "" }
     end,
     init = function()
+      -- web links in markdown / org (lua/kraxli/links.lua); URL from the clipboard when it holds one:
+      --   ))            (insert, at the start of a word) link snippet: text, then URL
+      --   <leader>zL    (visual) turn the selection into a link
+      vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("kraxli_web_links", { clear = true }),
+        pattern = { "markdown", "org" },
+        desc = "Web link snippet on )) and visual <leader>zL",
+        callback = function(ev)
+          local links = require "kraxli.links"
+          -- no insert mapping (`)` would wait for 'timeoutlen'): replace the 2nd `)` as it is typed
+          vim.api.nvim_create_autocmd("InsertCharPre", {
+            group = vim.api.nvim_create_augroup("kraxli_web_links_" .. ev.buf, { clear = true }),
+            buffer = ev.buf,
+            callback = function()
+              if vim.v.char ~= ")" then return end
+              local before = vim.api.nvim_get_current_line():sub(1, vim.fn.col "." - 1)
+              if not links.is_trigger(before) then return end
+              vim.v.char = ""
+              local ft = vim.bo[ev.buf].filetype
+              vim.schedule(function()
+                local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+                vim.api.nvim_buf_set_text(0, row - 1, col - 1, row - 1, col, {}) -- drop the first `)`
+                vim.api.nvim_win_set_cursor(0, { row, col - 1 })
+                require("mini.snippets").default_insert { body = links.body(ft, links.clipboard_url()) }
+              end)
+            end,
+          })
+          vim.keymap.set("x", "<leader>zL", function()
+            vim.cmd "normal! \27" -- leave visual mode: sets '< and '>
+            local s, e = vim.api.nvim_buf_get_mark(0, "<"), vim.api.nvim_buf_get_mark(0, ">")
+            if s[1] ~= e[1] then return vim.notify("Select text on one line", vim.log.levels.WARN) end
+            local line = vim.api.nvim_get_current_line()
+            local e_col = math.min(#line, e[2] + #(vim.fn.strcharpart(line:sub(e[2] + 1), 0, 1))) -- end of last char
+            local text = line:sub(s[2] + 1, e_col)
+            local ft, url = vim.bo.filetype, links.clipboard_url()
+            if url then
+              vim.api.nvim_buf_set_text(0, s[1] - 1, s[2], s[1] - 1, e_col, { links.text(ft, url, text) })
+              return
+            end
+            vim.api.nvim_buf_set_text(0, s[1] - 1, s[2], s[1] - 1, e_col, {})
+            vim.api.nvim_win_set_cursor(0, { s[1], s[2] })
+            vim.cmd(s[2] >= #vim.api.nvim_get_current_line() and "startinsert!" or "startinsert")
+            vim.schedule(function() require("mini.snippets").default_insert { body = links.body(ft, nil, text) } end)
+          end, { buffer = ev.buf, desc = "Web link from selection" })
+        end,
+      })
       -- stop all snippet sessions when going back to normal mode (old config)
       local snippet_mode_change
       local function stop_all_sessions()
@@ -94,6 +140,15 @@ return {
   },
   {
     "nvim-mini/mini.indentscope", -- ui.mini-indentscope extra: thin scope line, drawn instantly
+    init = function()
+      -- no indent line in prose / outline files (user request)
+      vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("kraxli_indentscope", { clear = true }),
+        pattern = { "org", "markdown" },
+        desc = "No indent scope line in org / markdown",
+        callback = function(ev) vim.b[ev.buf].miniindentscope_disable = true end,
+      })
+    end,
     opts = function(_, opts)
       opts.symbol = "▏" -- LazyVim uses "│"
       -- default: 100 ms delay + a growing animation (20 ms per line); draw immediately instead

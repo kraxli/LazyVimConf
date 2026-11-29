@@ -99,6 +99,14 @@ describe("utils", function()
       stub(vim, "notify", function() end)
       vim.cmd.edit(vim.fn.tempname() .. "/dir/file.txt")
     end)
+    it("copy: unnamed register + clipboard, characterwise", function()
+      local regs, orig = {}, vim.fn.setreg
+      vim.fn.setreg = function(r, v, t) regs[r] = { v, t } return 0 end
+      U.copy "echo 1"
+      vim.fn.setreg = orig
+      eq({ "echo 1", "v" }, regs['"'])
+      eq({ "echo 1", "v" }, regs["+"])
+    end)
     it("copy_absolute_path", function()
       U.copy_absolute_path()
       eq(vim.fn.expand "%:p", reg["+"])

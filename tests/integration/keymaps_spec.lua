@@ -85,13 +85,29 @@ describe("global keymaps", function()
     has_desc("<F8>", "Breakpoint")
     has_desc("<leader>u(", "rainbow")
     has_desc("<leader>fw", "Find words")
+    has_desc("<leader>fc", "Find commands")
+    has_desc("<leader>fC", "Find config file")
+    has_desc("<leader>fk", "Find keymaps")
+  end)
+  it("<C-c> on the command line copies it (setreg stubbed)", function()
+    local regs, orig, orig_get = {}, vim.fn.setreg, vim.fn.getcmdline
+    vim.fn.setreg = function(r, v) regs[r] = v return 0 end
+    vim.fn.getcmdline = function() return "edit foo.txt" end
+    vim.fn.maparg("<C-c>", "c", false, true).callback()
+    vim.fn.setreg, vim.fn.getcmdline = orig, orig_get
+    eq("edit foo.txt", regs['"'])
+    eq("edit foo.txt", regs["+"])
+  end)
+  it("q: is not mapped, so q (close buffer) doesn't wait", function()
+    eq("", vim.fn.maparg("q:", "n"))
+    eq("q:", vim.fn.maparg("c:", "n")) -- command-line window stays on c:
   end)
   it("no global normal map is a strict prefix of another (timeout clashes)", function()
     local maps = {}
     for _, k in ipairs(vim.api.nvim_get_keymap "n") do
       maps[vim.keycode(k.lhs)] = k
     end
-    local intended = { [vim.keycode "q"] = true, [vim.keycode "gc"] = true } -- gc: comment operator vs gcc/gco/gcO -- q is <nop>, `q:` maps to ':' (old config)
+    local intended = { [vim.keycode "gc"] = true } -- gc: comment operator vs gcc/gco/gcO
     local clashes = {}
     for lhs, k in pairs(maps) do
       local real = (k.rhs and k.rhs ~= "") or k.callback
@@ -159,6 +175,35 @@ describe("buffer-local keymaps", function()
     end
     table.sort(clashes)
     eq({}, clashes)
+  end)
+  it("org: <leader>oC toggles the column view (overlay and table)", function()
+    local buf = T.file("cols.org", { "* TODO one", ":PROPERTIES:", ":Effort: 1:00", ":END:", "* DONE two" })
+    vim.wait(1000, function() return vim.fn.maparg("<leader>os", "n", false, true).buffer == 1 end)
+    has_desc("<leader>oC", "Toggle column view")
+    local function overlay_open()
+      for _, k in ipairs(vim.api.nvim_buf_get_keymap(buf, "n")) do
+        if (k.desc or ""):find "^org columns:" then return true end
+      end
+      return false
+    end
+    local toggle = vim.fn.maparg("<leader>oC", "n", false, true).callback
+    toggle()
+    vim.wait(500, overlay_open)
+    eq(true, overlay_open())
+    toggle()
+    eq(false, overlay_open())
+    -- table view (columns_view = "table"): a split with an orgcolumns buffer, closed by the toggle
+    require("org.columns").open { view = "table" }
+    local function table_open()
+      for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+        if vim.bo[vim.api.nvim_win_get_buf(w)].filetype == "orgcolumns" then return true end
+      end
+      return false
+    end
+    eq(true, table_open())
+    vim.api.nvim_set_current_win(vim.fn.bufwinid(buf))
+    toggle()
+    eq(false, table_open())
   end)
   it("R: R.nvim keys, no shadowing bare keys, no insert <Space> maps", function()
     if vim.fn.executable "R" ~= 1 then skip "R not installed" end

@@ -2,7 +2,7 @@ local A = require "kraxli.astro"
 
 describe("astro compat (oil only)", function()
   it("exports only what oil.lua uses", function()
-    eq({ "buffer", "cmd", "extend_tbl", "get_icon", "patch_func" }, (function()
+    eq({ "buffer", "cmd", "extend_tbl", "patch_func" }, (function()
       local k = vim.tbl_keys(A)
       table.sort(k)
       return k
@@ -27,9 +27,5 @@ describe("astro compat (oil only)", function()
     A.buffer.wipe(6, true)
     _G.Snacks = nil
     eq({ buf = 6, force = true, wipe = true }, got)
-  end)
-  it("get_icon returns padded glyphs for the names oil uses", function()
-    for _, n in ipairs { "DefaultFile", "FolderClosed" } do ok(#A.get_icon(n) > 0, n) end
-    ok(A.get_icon("Selected", 2):match "  $")
   end)
 end)

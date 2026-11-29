@@ -68,7 +68,6 @@ return {
     })
   end,
   opts = function(_, opts)
-    local get_icon = astro().get_icon
 
     -- git status cache
     local git_avail = vim.fn.executable "git" == 1
@@ -99,7 +98,7 @@ return {
 
     local perm_hlgroups = { r = "DiagnosticSignWarn", w = "DiagnosticSignError", x = "DiagnosticSignOk" }
     local columns = {
-      icon = { "icon", default_file = get_icon "DefaultFile", directory = get_icon "FolderClosed" },
+      icon = { "icon" }, -- glyphs from mini.icons (oil ignores default_file/directory when mini.icons is set up)
       permissions = {
         "permissions",
         highlight = function(perm_str)

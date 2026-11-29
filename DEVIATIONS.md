@@ -101,7 +101,7 @@ Also: LazyVim's lang.r hook (`<Enter>` = send line & down, `x` `<Enter>` = send 
 | codesettings.nvim | neoconf.nvim (`lsp.neoconf`) | both read `.vscode/settings.json`; neoconf also reads `.neoconf.json` |
 | nvim-notify (timeout 0) | snacks notifier (timeout 1000, bottom-up) | the old nvim-notify was shadowed by snacks notifier anyway |
 | toggleterm (`TermExec`, `toggle_term_cmd`) | `Snacks.terminal` via `lua/kraxli/term.lua` | affects visidata (iron, R `view_df`), `<leader>tP`, terminals, `utils.create_toggle_term` / `send_visual_lines_to_ipython*` |
-| AstroNvim helper APIs (`astrocore.*`, `astrocore.buffer.*`, `astroui.*`) | direct LazyVim/Snacks/bufferline/Neovim calls; `lua/kraxli/astro.lua` only keeps the five helpers oil.lua uses (`extend_tbl`, `patch_func`, `cmd`, `get_icon`, `buffer.wipe`) | heirline `astroui.status.*` not ported |
+| AstroNvim helper APIs (`astrocore.*`, `astrocore.buffer.*`, `astroui.*`) | direct LazyVim/Snacks/bufferline/Neovim calls; `lua/kraxli/astro.lua` only keeps the four helpers oil.lua uses (`extend_tbl`, `patch_func`, `cmd`, `buffer.wipe`); the AstroNvim `get_icon` glyphs were dropped (oil takes its icons from mini.icons, as it effectively did before) | heirline `astroui.status.*` not ported |
 | `utils.execute` / `sys_app_open` OS-specific openers (`xdg-open`/`open`/`explorer`/`Start-Process`) | `vim.ui.open` | cross-platform; PowerShell branch only as fallback |
 | overseer `strategy = "toggleterm"` | overseer default strategy | |
 | vim-illuminate (LazyVim extra the user had enabled) | snacks.words | `]]`/`[[` unchanged |

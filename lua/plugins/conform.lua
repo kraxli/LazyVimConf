@@ -21,8 +21,6 @@ return {
     formatters_by_ft = {
       ["*"] = { "injected" },
       toml = { "taplo" },
-      lua = { "stylua" },
-      sh = { "shfmt" },
       sql = { "sqlfluff" },
       python = { "ruff_organize_imports", "ruff_format" }, -- ruff only (was isort + black)
     },

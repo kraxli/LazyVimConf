@@ -28,12 +28,6 @@ function M.open(cmd, opts) return Snacks.terminal.open(cmd, M._snacks_opts(opts)
 ---@param opts? table
 function M.toggle(cmd, opts) return Snacks.terminal.toggle(cmd, M._snacks_opts(opts)) end
 
----@param cmd? string|string[]
----@param opts? table
-function M.get(cmd, opts)
-  return Snacks.terminal.get(cmd, vim.tbl_extend("force", M._snacks_opts(opts), { create = false }))
-end
-
 --- Find a terminal buffer by snacks id (count). Falls back to the most recent terminal.
 ---@param count? integer
 ---@return integer? buf

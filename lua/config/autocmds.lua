@@ -26,7 +26,7 @@ autocmd({ "BufWinEnter", "WinEnter", "TermOpen" }, {
 -- extra close keys in special buffers
 autocmd("FileType", {
   group = augroup "special_close",
-  pattern = { "qf", "help", "man", "lspinfo", "nofile", "term", "rdoc", "OverseerOutput" },
+  pattern = { "qf", "help", "man", "rdoc", "OverseerOutput" },
   desc = "C / <C-q> close special buffers",
   callback = function(ev)
     vim.keymap.set("n", "C", "<cmd>bd!<CR>", { buffer = ev.buf, desc = "Terminate" })

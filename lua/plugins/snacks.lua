@@ -43,6 +43,7 @@ return {
       -- find
       { "<leader>fn", function() Snacks.picker.notifications() end, desc = "Notification History" },
       { "<leader>fj", function() Snacks.picker.jumps() end, desc = "Jump list" },
+      { "<leader>fw", function() Snacks.picker.grep() end, desc = "Find words" }, -- AstroNvim default (grep in cwd)
       { "<leader>fs", spell, desc = "Spell suggestions" },
       { "<leader>f/", function() Snacks.picker.lines() end, desc = "Buffer Lines" },
       { "<leader>fu", function() Snacks.picker.resume() end, desc = "Resume last" },
@@ -120,6 +121,10 @@ return {
   },
   {
     "folke/which-key.nvim",
+    -- popup navigation: Down/<C-j> + Up/<C-k> scroll, Left/<C-h> back (lua/kraxli/whichkey.lua)
+    init = function()
+      LazyVim.on_load("which-key.nvim", function() require("kraxli.whichkey").setup() end)
+    end,
     opts = {
       plugins = { spelling = { enabled = false } }, -- z= uses the snacks picker
       spec = {
@@ -128,6 +133,10 @@ return {
         { "<leader>z", group = "notes / text" },
         { "<leader>l", group = "lsp" },
         { "<leader>S", group = "sessions" },
+        -- fix group labels from LazyVim/extras whose keys moved (see DEVIATIONS)
+        { "<leader>o", group = "orgmode" }, -- overseer extra labels it "overseer" (overseer is on <leader>m)
+        { "<leader>q", group = "quarto / quit" }, -- LazyVim: "quit/session"
+        { "<leader>m", group = "overseer" },
       },
     },
   },

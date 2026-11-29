@@ -101,7 +101,7 @@ Also: LazyVim's lang.r hook (`<Enter>` = send line & down, `x` `<Enter>` = send 
 | codesettings.nvim | neoconf.nvim (`lsp.neoconf`) | both read `.vscode/settings.json`; neoconf also reads `.neoconf.json` |
 | nvim-notify (timeout 0) | snacks notifier (timeout 1000, bottom-up) | the old nvim-notify was shadowed by snacks notifier anyway |
 | toggleterm (`TermExec`, `toggle_term_cmd`) | `Snacks.terminal` via `lua/kraxli/term.lua` | affects visidata (iron, R `view_df`), `<leader>tP`, terminals, `utils.create_toggle_term` / `send_visual_lines_to_ipython*` |
-| AstroNvim helper APIs (`astrocore.*`, `astrocore.buffer.*`, `astroui.*`) | direct LazyVim/Snacks/bufferline/Neovim calls; `lua/kraxli/astro.lua` only keeps the four helpers oil.lua uses (`extend_tbl`, `patch_func`, `cmd`, `buffer.wipe`); the AstroNvim `get_icon` glyphs were dropped (oil takes its icons from mini.icons, as it effectively did before) | heirline `astroui.status.*` not ported |
+| AstroNvim helper APIs (`astrocore.*`, `astrocore.buffer.*`, `astroui.*`) | direct LazyVim/Snacks/bufferline/Neovim calls; the last helpers were inlined into oil.lua and `lua/kraxli/astro.lua` was deleted (oil takes its icons from mini.icons, as it effectively did before) | heirline `astroui.status.*` not ported |
 | `utils.execute` / `sys_app_open` OS-specific openers (`xdg-open`/`open`/`explorer`/`Start-Process`) | `vim.ui.open` | cross-platform; PowerShell branch only as fallback |
 | overseer `strategy = "toggleterm"` | overseer default strategy | |
 | vim-illuminate (LazyVim extra the user had enabled) | snacks.words | `]]`/`[[` unchanged |
@@ -238,6 +238,35 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
 - **`<leader>qq`** (LazyVim "Quit All") is back; `<leader>Q` (quit with save popup) stays.
 - **Internal:** the AstroNvim helper layer is reduced to what oil.lua uses; the `q`-closes-buffer autocmd moved
   to `snacks.lua` (it calls `Snacks.bufdelete`). No behaviour change.
+
+## 5e. Simplifications without behaviour change + small requests (2026-11-29)
+
+- Removed duplicates of LazyVim/extras: Mason entries installed by extras or by configured LSP servers
+  (sqlfluff, ruff, prettier, shfmt, stylua, markdownlint-cli2, markdown-toc, marksman, texlab, taplo,
+  r-languageserver, typos-lsp), treesitter parsers provided by LazyVim/extras (kept: csv, julia, css), the
+  quarto.lua parser list, conform `lua`/`sh`, `marksman = {}`, `vim.g.lazyvim_picker`, `vim.g.root_lsp_ignore`.
+  Verified against the merged opts at runtime.
+- Removed dead code: `has_words_before` (blink.lua), `set_csv_app` (r.lua), `term.get()`, the never-matching
+  `lspinfo`/`nofile`/`term` patterns of the special-close autocmd, and the unused **lua-json5** plugin (old
+  config; nothing required it).
+- `lua/kraxli/astro.lua` deleted (helpers inlined into oil.lua; oil checked: hidden files, `gd`, keys, refresh).
+- `CLAUDE.md` rewritten as a concise current-state guide (the migration plan lives on in this file's history).
+- **Thinner indent-scope line:** mini.indentscope `symbol = "▏"` (LazyVim uses `"│"`) — user request.
+- **`<leader>fw` restored:** AstroNvim's "Find words" (`Snacks.picker.grep()`, grep in cwd). LazyVim's
+  `<leader>/` / `<leader>sg` (grep in project root) stay.
+
+- **which-key popup cursor** (user request): the popup gets a highlighted entry. `<Down>`/`<C-j>` and
+  `<Up>`/`<C-k>` move it (wrapping, scrolling the popup as needed), `<CR>` / `<Right>` / `<C-l>` run the
+  highlighted entry exactly as if its key were pressed (a group opens its popup), `<Left>`/`<C-h>` go back a
+  level. which-key's own keys (`<C-d>`/`<C-u>`, `<BS>`, pressing an entry's key) still work. A real mapping
+  on one of these keys wins, except that `<CR>` runs the selection once one exists (`<leader><CR>` is your
+  template jump). If the popup is laid out in several columns the arrows fall back to scrolling.
+  Implemented in `lua/kraxli/whichkey.lua` (wraps which-key's key dispatcher and redraw).
+- **which-key group labels fixed:** `<leader>o` "orgmode" (the overseer extra still labelled it "overseer"),
+  `<leader>q` "quarto / quit" (LazyVim: "quit/session"), `<leader>m` "overseer", `<leader>R` "refactor / rest".
+  `<leader>R` is shared by refactoring.nvim and the util.rest extra (kulala): kulala's keys are mostly
+  `.http`-buffer-local (global ones: `<leader>Rb` scratchpad, `<leader>Rr` replay) and take precedence in
+  `.http` files; `lua/plugins/rest.lua` drops kulala's duplicate group stub.
 
 ## 6. Code organisation (no behaviour change)
 

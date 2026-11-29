@@ -1,5 +1,4 @@
 -- oil.nvim: file browser/editor (ported from the old oil.lua)
-local astro = function() return require "kraxli.astro" end
 
 return {
   "stevearc/oil.nvim",
@@ -61,7 +60,7 @@ return {
           if action.type == "delete" then
             local _, path = require("oil.util").parse_url(action.url)
             local bufnr = vim.fn.bufnr(path)
-            if bufnr ~= -1 then astro().buffer.wipe(bufnr, true) end
+            if bufnr ~= -1 then Snacks.bufdelete { buf = bufnr, force = true, wipe = true } end
           end
         end
       end,
@@ -72,7 +71,8 @@ return {
     -- git status cache
     local git_avail = vim.fn.executable "git" == 1
     local function parse_output(commands)
-      local result, ret = astro().cmd(commands, false), {}
+      local ok, res = pcall(function() return vim.system(commands, { text = true }):wait() end)
+      local result, ret = (ok and res.code == 0) and res.stdout or nil, {}
       if result then
         for line in vim.gsplit(result, "\n", { plain = true, trimempty = true }) do
           ret[line:gsub("/$", "")] = true
@@ -91,10 +91,11 @@ return {
     local git_status = new_git_status()
     -- clear git status cache on refresh
     local refresh = require("oil.actions").refresh
-    refresh.callback = astro().patch_func(refresh.callback, function(orig, ...)
+    local orig_refresh = refresh.callback
+    refresh.callback = function(...)
       git_status = new_git_status()
-      orig(...)
-    end)
+      return orig_refresh(...)
+    end
 
     local perm_hlgroups = { r = "DiagnosticSignWarn", w = "DiagnosticSignError", x = "DiagnosticSignOk" }
     local columns = {
@@ -115,7 +116,7 @@ return {
     }
     local simple, detailed = { columns.icon }, { columns.permissions, columns.size, columns.mtime, columns.icon }
 
-    return astro().extend_tbl(opts, {
+    return vim.tbl_deep_extend("force", opts or {}, {
       columns = simple,
       skip_confirm_for_simple_edits = true,
       prompt_save_on_select_new_entry = false,

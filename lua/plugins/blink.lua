@@ -11,13 +11,6 @@ local function copilot_action(action)
   end
 end
 
--- unused in the old config; kept for completeness
-local function has_words_before()
-  local line, col = unpack(vim.api.nvim_win_get_cursor(0))
-  return col ~= 0 and vim.api.nvim_buf_get_lines(0, line - 1, line, true)[1]:sub(col, col):match "%s" == nil
-end
-local _ = has_words_before
-
 local function git_per_filetype(opts, source)
   opts.sources = opts.sources or {}
   opts.sources.per_filetype = opts.sources.per_filetype or {}
@@ -80,7 +73,6 @@ return {
       opts.keymap["<M-c>"] = { copilot_action "dismiss" }
       opts.keymap["<M-a>"] = { copilot_action "toggle_auto_trigger" }
 
-      -- signature help: LazyVim default (noice), no forced blink signature popup
       opts.completion = opts.completion or {}
       opts.completion.ghost_text = { enabled = true }
 

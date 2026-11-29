@@ -16,17 +16,6 @@ local function keymap_modes(modes, command, keymap, opts)
   end
 end
 
---- view an R object with another csv app (old global set_csv_app)
-local function set_csv_app(app, mode, args)
-  local config = require("r.config").get_config()
-  local default_app = config.csv_app
-  config.csv_app = app
-  require("r.run").action("viewobj", mode, args)
-  return default_app
-end
-
-local _ = set_csv_app -- kept for completeness (old global helper, unused by mappings)
-
 local function view_object_details()
   local browser = require "r.browser"
   local lnum = vim.api.nvim_win_get_cursor(0)[1]

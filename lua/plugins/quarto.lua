@@ -65,13 +65,4 @@ return {
       },
     },
   },
-  {
-    "nvim-treesitter/nvim-treesitter",
-    opts = {
-      ensure_installed = {
-        "python", "r", "markdown", "markdown_inline", "julia", "bash", "yaml",
-        "lua", "vim", "query", "vimdoc", "html", "css",
-      },
-    },
-  },
 }

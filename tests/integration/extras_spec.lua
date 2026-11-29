@@ -24,6 +24,6 @@ describe("extras", function()
     for _, p in ipairs { "oil.nvim", "iron.nvim", "sidekick.nvim", "copilot.lua", "smart-splits.nvim", "obsidian.nvim", "calendar-vim", "quarto-nvim", "R.nvim", "neogit", "codediff.nvim", "uv.nvim", "vim-table-mode" } do
       ok(LazyVim.has(p), p)
     end
-    eq("snacks", vim.g.lazyvim_picker)
+    eq("snacks", LazyVim.pick.picker.name)
   end)
 end)

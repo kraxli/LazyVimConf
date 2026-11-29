@@ -84,6 +84,7 @@ describe("global keymaps", function()
     has_desc("ga", "Easy Align")
     has_desc("<F8>", "Breakpoint")
     has_desc("<leader>u(", "rainbow")
+    has_desc("<leader>fw", "Find words")
   end)
   it("no global normal map is a strict prefix of another (timeout clashes)", function()
     local maps = {}

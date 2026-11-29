@@ -10,7 +10,6 @@ local kos = require "kraxli.os"
 
 -- globals ---------------------------------------------------------------------
 vim.g.autoformat = false
-vim.g.lazyvim_picker = "snacks"
 vim.g.ai_cmp = false
 vim.g.lazyvim_python_lsp = "basedpyright"
 vim.g.root_spec = {
@@ -18,7 +17,6 @@ vim.g.root_spec = {
   "lsp",
   { "lua", "Makefile", "package.json" },
 }
-vim.g.root_lsp_ignore = { "copilot", "julials" }
 
 -- python providers (raw.lua, both branches)
 if kos.is_unix then

@@ -93,6 +93,10 @@ return {
     },
   },
   {
+    "nvim-mini/mini.indentscope", -- ui.mini-indentscope extra: thinner scope line (LazyVim uses "│")
+    opts = { symbol = "▏" },
+  },
+  {
     "nvim-mini/mini.ai",
     opts = function(_, opts)
       -- `ak` / `ik`: treesitter block (old astrocore textobject)

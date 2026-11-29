@@ -23,5 +23,9 @@ describe("plugin smoke", function()
     for _, t in ipairs { "claude", "gemini", "antigravity", "agy", "copilot" } do ok(tools[t], t) end
     eq(false, LazyVim.opts("sidekick.nvim").nes.enabled)
   end)
-  it("lua-json5 enabled flag kept", function() ok(LazyVim.has "lua-json5") end)
+  it("which-key popup navigation is installed", function()
+    T.load "which-key.nvim"
+    ok(require("which-key.state")._kraxli_nav, "kraxli.whichkey.setup() not applied")
+  end)
+  it("removed plugins stay removed", function() eq(false, LazyVim.has "lua-json5") end)
 end)

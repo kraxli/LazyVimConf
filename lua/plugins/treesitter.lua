@@ -4,6 +4,6 @@ return {
   opts = {
     highlight = { disable = { "csv", "tsv" } },
     indent = { disable = { "yaml" } },
-    ensure_installed = { "r", "rnoweb", "latex", "csv", "julia", "python", "bash", "yaml", "markdown", "markdown_inline", "html", "css", "vimdoc" },
+    ensure_installed = { "csv", "julia", "css" }, -- the rest comes from LazyVim core and the lang extras
   },
 }

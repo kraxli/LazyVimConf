@@ -24,7 +24,6 @@ return {
             { "<leader>lh", vim.lsp.buf.signature_help, desc = "Signature help", has = "signatureHelp" },
           },
         },
-        marksman = {}, -- markdown LSP (lang.markdown)
         markdown_oxide = { enabled = false }, -- would double marksman; also keeps mason-lspconfig from auto-enabling it
         typos_lsp = {},
         texlab = {
@@ -43,9 +42,8 @@ return {
     keys = { { "<leader>pm", "<cmd>Mason<cr>", desc = "Mason" } },
     opts = {
       ensure_installed = {
-        "typos-lsp", "marksman", "r-languageserver", "texlab", "taplo",
-        "selene", "shellcheck", "sqlfluff", "ruff", "prettier", "shfmt", "stylua",
-        "debugpy", "tree-sitter-cli", "markdownlint-cli2", "markdown-toc",
+        -- only tools no LazyVim extra / configured LSP server installs already
+        "selene", "shellcheck", "debugpy", "tree-sitter-cli",
       },
     },
   },

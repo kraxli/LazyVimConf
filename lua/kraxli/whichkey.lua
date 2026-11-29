@@ -137,12 +137,12 @@ function M.setup()
     return layout_new(opts)
   end
   -- re-apply the highlight whenever the popup is redrawn
-  local view_show = View.show
-  View.show = function(...)
-    local ret = view_show(...)
-    M.render()
-    return ret
-  end
+  -- local view_show = View.show
+  -- View.show = function(...)
+  --   local ret = view_show(...)
+  --   M.render()
+  --   return ret
+  -- end
 
   local check = State.check
   State.check = function(state, key)

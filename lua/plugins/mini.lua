@@ -39,6 +39,12 @@ return {
       if vim.fn.filereadable(global) == 1 then table.insert(snippets, gen_loader.from_file(global)) end
       vim.list_extend(snippets, {
         gen_loader.from_lang(),
+        -- own snippets/<lang>.json once more after from_lang (which also reads friendly-snippets), so they
+        -- override plugin snippets with the same prefix (e.g. `link` in markdown)
+        function(context)
+          local own = vim.fn.stdpath "config" .. "/snippets/" .. context.lang .. ".json"
+          return vim.fn.filereadable(own) == 1 and mini_snippets.read_file(own) or nil
+        end,
         gen_loader.from_file ".vscode/project.code-snippets",
         function(context)
           local rel_path = ".vscode/" .. context.lang .. ".code-snippets"

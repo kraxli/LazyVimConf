@@ -56,6 +56,19 @@ describe("plugin smoke", function()
     T.file("a.lua", { "if x then", "  y()", "end" })
     eq(nil, vim.b.miniindentscope_disable)
   end)
+  it("snippets/<lang>.json: `link` snippet for markdown and org", function()
+    T.load "mini.snippets"
+    local MS = require "mini.snippets"
+    for ft, body in pairs { markdown = "[${1:text}](${2:$CLIPBOARD})$0", org = "[[${2:$CLIPBOARD}][${1:text}]]$0" } do
+      local buf = T.file("snip." .. (ft == "markdown" and "md" or "org"), { "" })
+      eq(ft, vim.bo[buf].filetype)
+      local found
+      for _, sn in ipairs(MS.default_prepare(MS.config.snippets, { context = { buf_id = buf, lang = ft } })) do
+        if sn.prefix == "link" and sn.body == body then found = sn end
+      end
+      ok(found, ft .. ": link snippet loaded")
+    end
+  end)
   it("indent scope line: thin and drawn instantly", function()
     local o = require("lazyvim.util").opts "mini.indentscope"
     eq("▏", o.symbol)

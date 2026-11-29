@@ -315,6 +315,8 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   `[text](url)` / `[[url][text]]` as a snippet (text first, then URL); visual `<leader>zL` turns the
   selection into a link. A URL in the clipboard is filled in. No insert mapping (an `InsertCharPre`
   autocmd), so `)` never waits and `(foo (bar))` is unaffected. Code: lua/kraxli/links.lua + mini.lua.
+  File-based companion: `snippets/markdown.json` / `snippets/org.json` (VS Code format, loaded by
+  mini.snippets `from_lang`) with a `link` snippet in the completion menu (URL = clipboard, unchecked).
 
 ## 6. Code organisation (no behaviour change)
 

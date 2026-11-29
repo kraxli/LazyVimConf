@@ -30,6 +30,7 @@ For general LazyVim/Neovim API questions use the `neovim` skill (`~/.claude/skil
 
 ```
 init.lua, lazyvim.json (extras), lazy-lock.json      -- commit both with config changes
+snippets/                  own snippets, VS Code JSON (global.json, <lang>.json); + friendly-snippets
 spell/                     en.utf-8.add(.spl/.sug), mthesaur.txt (de.utf-8.spl lives in stdpath("data")/site/spell)
 after/lsp/*.lua            basedpyright, taplo, typos_lsp, texlab (settings only)
 after/queries/markdown/    highlight/injection extensions

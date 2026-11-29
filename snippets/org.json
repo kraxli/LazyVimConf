@@ -1,0 +1,7 @@
+{
+  "Web link": {
+    "prefix": "link",
+    "body": "[[${2:$CLIPBOARD}][${1:text}]]$0",
+    "description": "Org web link [[url][text]]; the URL is prefilled with the clipboard (also: )) and visual <leader>zL)"
+  }
+}

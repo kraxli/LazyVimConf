@@ -37,7 +37,7 @@ lua/user/settings.lua      kraxli's personal globals (dirGdrive, dirPkd, vim.g.d
 lua/config/                options.lua, keymaps.lua, autocmds.lua, lazy.lua
 lua/kraxli/                ported helpers (namespaced to avoid module clashes)
   utils.lua                all old utils functions (paths, pandoc, checkboxes, sys_app_open, …)
-  commands.lua             plugin-free user commands + cnoreabbrevs
+  commands.lua             plugin-free user commands + cnoreabbrevs (expand only at the start of the : command line)
   vimfuncs.lua             Header_promote / Header_demote / NumberedList (Vimscript, verbatim)
   confirm_popup.lua        popup replacement for vim.fn.confirm (setup() called from keymaps.lua)
   iron.lua                 REPL helpers + python backend selection (uv / ipython / python)

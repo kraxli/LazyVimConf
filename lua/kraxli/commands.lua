@@ -72,5 +72,7 @@ for lhs, rhs in pairs {
   qqa = "qa!",
   ee = "e!",
 } do
-  vim.cmd(("cnoreabbrev <silent> %s %s"):format(lhs, rhs))
+  -- only expand when the abbreviation is the whole ':' command line so far (i.e. at its start), so e.g.
+  -- `:lua W.x` or a search for "X" are left alone
+  vim.cmd(("cnoreabbrev <expr> %s (getcmdtype() ==# ':' && getcmdline() ==# '%s') ? '%s' : '%s'"):format(lhs, lhs, rhs, lhs))
 end

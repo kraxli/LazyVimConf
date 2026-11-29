@@ -47,9 +47,18 @@ describe("user commands", function()
     vim.cmd "CopyPathAbs"
     eq({ "+", vim.fn.expand "%:p" }, got)
   end)
-  it("cnoreabbrevs", function()
+  it("cnoreabbrevs expand only at the start of the : command line", function()
     for lhs, rhs in pairs { W = "w", ww = "w!", qq = "q!", X = "x" } do
-      eq(rhs, vim.fn.maparg(lhs, "c", true))
+      ok(vim.fn.maparg(lhs, "c", true, true).expr == 1, lhs .. " is an <expr> abbreviation")
     end
+    -- at the start: :W writes the file
+    local p = vim.fn.tempname() .. ".txt"
+    vim.cmd.edit(p)
+    vim.api.nvim_buf_set_lines(0, 0, -1, false, { "written" })
+    vim.fn.feedkeys(":W\r", "tx")
+    eq({ "written" }, vim.fn.readfile(p))
+    -- elsewhere: not expanded
+    vim.fn.feedkeys(":let g:kraxli_abbr_test = 'W.a X'\r", "tx")
+    eq("W.a X", vim.g.kraxli_abbr_test)
   end)
 end)

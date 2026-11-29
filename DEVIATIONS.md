@@ -268,6 +268,10 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   `.http`-buffer-local (global ones: `<leader>Rb` scratchpad, `<leader>Rr` replay) and take precedence in
   `.http` files; `lua/plugins/rest.lua` drops kulala's duplicate group stub.
 
+- **Command-line abbreviations** (`W`→`w`, `ww`→`w!`, `X`→`x`, `qq`→`q!`, `ee`→`e!`, …) now expand only when
+  they are the whole `:` command line typed so far (old: anywhere, e.g. `:lua W.x` became `:lua w.x`) —
+  user request.
+
 ## 6. Code organisation (no behaviour change)
 
 - Plugin-specific keymaps, autocmds and user commands live in the plugin's own file in `lua/plugins/`.

@@ -93,8 +93,15 @@ return {
     },
   },
   {
-    "nvim-mini/mini.indentscope", -- ui.mini-indentscope extra: thinner scope line (LazyVim uses "│")
-    opts = { symbol = "▏" },
+    "nvim-mini/mini.indentscope", -- ui.mini-indentscope extra: thin scope line, drawn instantly
+    opts = function(_, opts)
+      opts.symbol = "▏" -- LazyVim uses "│"
+      -- default: 100 ms delay + a growing animation (20 ms per line); draw immediately instead
+      opts.draw = vim.tbl_extend("force", opts.draw or {}, {
+        delay = 0,
+        animation = require("mini.indentscope").gen_animation.none(),
+      })
+    end,
   },
   {
     "nvim-mini/mini.ai",

@@ -251,7 +251,8 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   config; nothing required it).
 - `lua/kraxli/astro.lua` deleted (helpers inlined into oil.lua; oil checked: hidden files, `gd`, keys, refresh).
 - `CLAUDE.md` rewritten as a concise current-state guide (the migration plan lives on in this file's history).
-- **Thinner indent-scope line:** mini.indentscope `symbol = "▏"` (LazyVim uses `"│"`) — user request.
+- **Thinner, instant indent-scope line:** mini.indentscope `symbol = "▏"` (LazyVim uses `"│"`) and
+  `draw = { delay = 0, animation = none }` (default: 100 ms delay + growing animation) — user requests.
 - **`<leader>fw` restored:** AstroNvim's "Find words" (`Snacks.picker.grep()`, grep in cwd). LazyVim's
   `<leader>/` / `<leader>sg` (grep in project root) stay.
 

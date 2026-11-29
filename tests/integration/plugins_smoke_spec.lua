@@ -27,5 +27,11 @@ describe("plugin smoke", function()
     T.load "which-key.nvim"
     ok(require("which-key.state")._kraxli_nav, "kraxli.whichkey.setup() not applied")
   end)
+  it("indent scope line: thin and drawn instantly", function()
+    local o = require("lazyvim.util").opts "mini.indentscope"
+    eq("▏", o.symbol)
+    eq(0, o.draw.delay)
+    eq(0, o.draw.animation(1, 10)) -- gen_animation.none(): no wait between steps
+  end)
   it("removed plugins stay removed", function() eq(false, LazyVim.has "lua-json5") end)
 end)

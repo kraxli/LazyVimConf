@@ -37,7 +37,13 @@ return {
     version = false,
     -- notes home must exist (obsidian resolves the workspace strictly); telekasten fell back to "."
     cond = function() return vim.fn.isdirectory(vim.fn.expand(vim.g.dirPkd or "")) == 1 end,
-    ft = { "markdown" },
+    -- load only for notes inside the vault (old: every markdown file, ~55 ms + work per markdown buffer)
+    event = function()
+      pcall(require, "user.settings") -- vim.g.dirPkd (options.lua may not have run yet)
+      local vault = vim.fn.expand(vim.g.dirPkd or "")
+      if vault == "" then return {} end
+      return { "BufReadPre " .. vault .. "/*.md", "BufNewFile " .. vault .. "/*.md" }
+    end,
     cmd = { "Obsidian" },
     dependencies = { "nvim-telekasten/calendar-vim" },
     -- stylua: ignore

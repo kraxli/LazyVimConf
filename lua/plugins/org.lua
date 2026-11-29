@@ -62,12 +62,24 @@ end
 return {
   "xheisenbugx/org.nvim",
   main = "org",
-  event = "VeryLazy",
+  -- load on .org files, :Org and org's global keys (old: VeryLazy, ~45 ms after every startup).
+  -- The key stubs load org.nvim, which then installs its own mappings and replays the key.
   ft = "org",
+  cmd = { "Org" },
   -- stylua: ignore
   keys = {
     { prefix, "", desc = "+Orgmode" },
     { prefix .. "o", open_actions, desc = "Open gtd-actions" },
+    { prefix .. "a", desc = "org: Agenda" },
+    { prefix .. "c", desc = "org: Capture" },
+    { prefix .. "g", desc = "org: Go to heading" },
+    { prefix .. "ls", desc = "org: Store link" },
+    { prefix .. "xj", desc = "org: Clock goto" },
+    { prefix .. "xo", desc = "org: Clock out" },
+    { prefix .. "xq", desc = "org: Clock cancel" },
+    { "<C-c>a", desc = "org: Agenda" },
+    { "<C-c>c", desc = "org: Capture" },
+    { "<C-c>l", desc = "org: Store link" },
   },
   init = function()
     vim.api.nvim_create_user_command("OrgActions", open_actions, { desc = "Open gtd-actions.org" })

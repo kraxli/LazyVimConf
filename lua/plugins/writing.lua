@@ -4,7 +4,23 @@ local utils = function() return require "kraxli.utils" end
 return {
   {
     "tpope/vim-abolish",
-    ft = { "markdown", "text", "vimwiki", "R", "r", "tex" },
+    lazy = true,
+    cmd = { "Abolish", "Subvert", "S" },
+    -- the corrections only act while typing: load on the first insert in one of these filetypes
+    -- (old: on opening them, ~50 ms)
+    init = function()
+      local fts = { markdown = true, text = true, vimwiki = true, R = true, r = true, tex = true }
+      vim.api.nvim_create_autocmd("InsertEnter", {
+        group = vim.api.nvim_create_augroup("kraxli_abolish_load", { clear = true }),
+        desc = "Load vim-abolish on first insert in a text filetype",
+        callback = function(ev)
+          if fts[vim.bo[ev.buf].filetype] then
+            require("lazy").load { plugins = { "vim-abolish" } }
+            return true -- delete this autocmd
+          end
+        end,
+      })
+    end,
     config = function()
       vim.cmd [[
         Abolish {despa,sepe}rat{e,es,ed,ing,ely,ion,ions,or}  {despe,sepa}rat{}
@@ -31,7 +47,8 @@ return {
   },
   {
     "iamcco/markdown-preview.nvim",
-    ft = { "markdown", "html", "text", "quarto" },
+    -- loads on :MarkdownPreview* / <leader>cp / <leader>V / :Pv … (LazyVim's cmd + keys). The old filetype
+    -- trigger cost ~340 ms on the first markdown file (its config re-runs every FileType autocmd).
     init = function()
       vim.g.mkdp_auto_close = 0
       vim.api.nvim_create_autocmd("FileType", {

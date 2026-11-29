@@ -273,6 +273,12 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   they are the whole `:` command line typed so far (old: anywhere, e.g. `:lua W.x` became `:lua w.x`) —
   user request.
 
+- **Faster lazy-loading** (user request, measured): markdown-preview loads only on its commands/keys
+  (old: on markdown/html/text/quarto, ~340 ms on the first such file); obsidian.nvim only for `.md` files
+  inside the vault (old: every markdown file); vim-abolish on the first insert in its filetypes (old: on
+  opening them); org.nvim on `.org` files, `:Org` and its global keys (old: VeryLazy); quicker.nvim on the
+  `qf` filetype and `<leader>xq`/`xl` (old: VeryLazy). Behaviour is unchanged once loaded.
+
 ## 6. Code organisation (no behaviour change)
 
 - Plugin-specific keymaps, autocmds and user commands live in the plugin's own file in `lua/plugins/`.

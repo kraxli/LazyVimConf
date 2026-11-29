@@ -14,7 +14,7 @@ end
 return {
   {
     "stevearc/quicker.nvim",
-    event = "VeryLazy",
+    ft = "qf", -- old: VeryLazy (~15 ms after startup); quicker refreshes an already open list on load
     -- stylua: ignore
     keys = {
       { "<leader>xq", function() require("quicker").toggle { focus = true } end, desc = "Toggle quickfix" },

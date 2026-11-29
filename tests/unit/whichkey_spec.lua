@@ -26,6 +26,16 @@ describe("which-key popup cursor", function()
     eq(0, W.move(0, 0, "next"))
   end)
 
+  it("topline keeps the selection visible above the footer, with one line of context", function()
+    -- 10 usable rows (window 11 - footer 1), 40 buffer lines
+    eq(1, W.topline(1, 5, 10, 40, 1)) -- already visible
+    eq(2, W.topline(1, 10, 10, 40, 1)) -- at the bottom edge: scroll one line early (context)
+    eq(11, W.topline(1, 19, 10, 40, 1)) -- jump far down
+    eq(31, W.topline(1, 40, 10, 40, 1)) -- last line: clamp so the buffer end is at the bottom
+    eq(19, W.topline(25, 20, 10, 40, 1)) -- moving up: keep one line above
+    eq(1, W.topline(5, 1, 10, 40, 1)) -- first line
+  end)
+
   it("line_of maps entries to popup lines; multi-column layouts give nil", function()
     eq(2, W.line_of(popup, items, 1))
     eq(4, W.line_of(popup, items, 3))

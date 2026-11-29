@@ -256,7 +256,7 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   `<leader>/` / `<leader>sg` (grep in project root) stay.
 
 - **which-key popup cursor** (user request): the popup gets a highlighted entry. `<Down>`/`<C-j>` and
-  `<Up>`/`<C-k>` move it (wrapping, scrolling the popup as needed), `<CR>` / `<Right>` / `<C-l>` run the
+  `<Up>`/`<C-k>` move it (wrapping; the popup scrolls one line ahead of the selection, so it never disappears under the footer), `<CR>` / `<Right>` / `<C-l>` run the
   highlighted entry exactly as if its key were pressed (a group opens its popup), `<Left>`/`<C-h>` go back a
   level. which-key's own keys (`<C-d>`/`<C-u>`, `<BS>`, pressing an entry's key) still work. A real mapping
   on one of these keys wins, except that `<CR>` runs the selection once one exists (`<leader><CR>` is your

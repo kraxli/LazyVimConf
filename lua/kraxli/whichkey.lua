@@ -56,6 +56,23 @@ function M.line_of(lines, items, i)
   return line
 end
 
+--- New topline so that `line` is visible with `so` lines of context.
+---@param top integer current topline
+---@param line integer selected line
+---@param height integer usable window height (rows not covered by the footer)
+---@param n integer buffer line count
+---@param so integer context lines
+---@return integer
+function M.topline(top, line, height, n, so)
+  so = math.min(so, math.floor((height - 1) / 2))
+  if line - so < top then
+    top = line - so
+  elseif line + so > top + height - 1 then
+    top = line + so - height + 1
+  end
+  return math.max(1, math.min(top, math.max(1, n - height + 1)))
+end
+
 --- Highlight the selected entry and keep it visible.
 function M.render()
   local View = require "which-key.view"
@@ -67,17 +84,13 @@ function M.render()
   local line = M.line_of(lines, M.items, M.sel)
   if not line then return end
   vim.api.nvim_buf_set_extmark(win.buf, M.ns, line - 1, 0, { line_hl_group = "PmenuSel", priority = 250 })
-  -- keep the selection visible (which-key resets the popup to the top on every redraw)
-  local height = vim.api.nvim_win_get_height(win.win)
-  vim.api.nvim_win_call(win.win, function()
-    local top = vim.fn.winsaveview().topline
-    if line < top then
-      top = line
-    elseif line > top + height - 1 then
-      top = line - height + 1
-    end
-    vim.fn.winrestview { topline = top, lnum = line }
-  end)
+  -- keep the selection visible (which-key resets the popup to the top on every redraw). The footer
+  -- ("close / back / scroll") is a separate window drawn over the popup's last row, so that row doesn't
+  -- count as visible; keep one line of context around the selection (like 'scrolloff').
+  local footer = View.footer and View.footer:valid() and 1 or 0
+  local height = vim.api.nvim_win_get_height(win.win) - footer
+  local n = vim.api.nvim_buf_line_count(win.buf)
+  vim.api.nvim_win_call(win.win, function() vim.fn.winrestview { topline = M.topline(vim.fn.winsaveview().topline, line, height, n, 1) } end)
   vim.cmd.redraw()
 end
 

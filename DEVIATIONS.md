@@ -169,9 +169,29 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
 
 ## 5b. LazyVim UI kept instead of AstroNvim (user decision)
 
-- Command line: noice popup cmdline + LazyVim blink cmdline completion; only the old cmdline keymaps kept.
+- Command line: LazyVim blink cmdline completion; only the old cmdline keymaps kept. Position (user request,
+  2026-11-30): `vim.g.kraxli_cmdline` in `lua/config/options.lua`, `"classic"` (default) = noice's
+  `cmdline` view, a normal command line at the bottom like AstroNvim's, showing the typed `:` `/` `?` instead
+  of noice icons; `"popup"` = LazyVim's centred popup. Messages/notifications stay with noice either way.
+  `cmdheight = 0` like AstroNvim (LazyVim: 1): no reserved empty row under the statusline; the command line
+  covers the statusline row only while typing (classic) or stays in the popup.
 - Notifications: snacks notifier with LazyVim defaults (old: 1 s timeout, bottom-up).
 - LSP signature help: LazyVim/noice default (old: blink signature window always on).
+
+- **Icons back to AstroNvim's set** (user request, 2026-11-30): `lua/kraxli/icons.lua` is AstroNvim v6's
+  astroui icon table, copied verbatim. Used for LazyVim's diagnostic signs/lualine diagnostics, lualine git
+  diff and dap signs (`lua/plugins/icons.lua`), the fold chars in the fold column (`options.lua`), neo-tree
+  folder/expander/modified/git-status symbols, trouble fold/folder icons, and blink's menu kind icons
+  (AstroNvim's provider: mini.icons for LSP kinds, file/folder icons for paths, snippet icon for snippets).
+  LazyVim's own kind table (lualine/aerial) is unchanged. The font is the terminal's (no `guifont` in
+  either config).
+- **Git changes** stay marked like in AstroNvim: gitsigns `signcolumn = false`, `numhl = true`, i.e. the
+  line number of an uncommitted added/changed/deleted line is coloured (green/yellow/red), no sign bar.
+  Unchanged since the migration; now covered by a test.
+  Colour of **changed** lines (user request, 2026-11-30): strong yellow `#ffd700` on dark backgrounds,
+  dark green `#1b5e20` on light ones, same weight as the other line numbers (was catppuccin's yellow `#eed49f`); also for staged changes and
+  changed+deleted lines. Re-applied on `ColorScheme` and when `background` changes (`lua/plugins/gitsigns.lua`).
+  Added/deleted lines keep the colorscheme's green/red.
 
 ## 5c. Overlaps removed after the transition (user decision, 2026-11-29)
 
@@ -319,6 +339,15 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   mini.snippets `from_lang`) with a `link` snippet in the completion menu (URL = clipboard, unchecked).
 
 ## 6. Code organisation (no behaviour change)
+
+- **Vimscript functions translated to Lua** (user request, 2026-11-30): `Header_promote`, `Header_demote`,
+  `NumberedList` (old raw.lua, were verbatim in `kraxli/vimfuncs.lua`) → `kraxli/markdown.lua`
+  `header_promote` / `header_demote` / `numbered_list`; `:Number` is a Lua command on the same function.
+  Same results as the Vimscript (compared on 180 header cases × counts and the list cases), including
+  the old quirk that leading whitespace counts as a header level. The global Vimscript names are gone
+  (`:call Header_promote()` no longer works; use `:HeaderPromote` / `<leader>zh`). calendar-vim's
+  `KraxliCalendarAction`/`KraxliCalendarSign` wrappers were dropped: `g:calendar_action`/`g:calendar_sign`
+  are `v:lua.require'kraxli.notes'.calendar_action`/`…calendar_sign`.
 
 - Plugin-specific keymaps, autocmds and user commands live in the plugin's own file in `lua/plugins/`.
   Global files hold only plugin-free mappings and commands. In the old config, many plugin maps were

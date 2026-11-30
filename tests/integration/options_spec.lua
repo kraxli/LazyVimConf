@@ -5,6 +5,7 @@ describe("options", function()
     eq(1, vim.o.conceallevel)
     eq(true, vim.o.wrap)
     eq(false, vim.o.swapfile)
+    eq(0, vim.o.cmdheight) -- AstroNvim
     eq(false, vim.o.relativenumber)
     eq("↪ ", vim.o.showbreak)
     ok(vim.o.listchars:match "trail:·", vim.o.listchars)

@@ -75,5 +75,73 @@ describe("plugin smoke", function()
     eq(0, o.draw.delay)
     eq(0, o.draw.animation(1, 10)) -- gen_animation.none(): no wait between steps
   end)
+  it("AstroNvim icons: LazyVim icons, fold chars, neo-tree, trouble, blink menu", function()
+    local i = require "kraxli.icons"
+    eq(i.DiagnosticError .. " ", LazyVim.config.icons.diagnostics.Error)
+    eq(i.GitChange .. " ", LazyVim.config.icons.git.modified)
+    eq(i.DapBreakpoint .. " ", LazyVim.config.icons.dap.Breakpoint)
+    eq(i.FoldClosed, vim.opt.fillchars:get().foldclose)
+    eq(i.GitUntracked, require("lazyvim.util").opts("neo-tree.nvim").default_component_configs.git_status.symbols.untracked)
+    eq(i.FoldOpened, require("lazyvim.util").opts("trouble.nvim").icons.indent.fold_open)
+    T.load "blink.cmp"
+    local k = require("lazyvim.util").opts("blink.cmp").completion.menu.draw.components.kind_icon
+    local ctx = { item = { source_name = "LSP" }, kind = "Function", kind_icon = "x", icon_gap = " ", label = "f" }
+    local icon, hl = require("mini.icons").get("lsp", "Function")
+    eq(icon .. " ", k.text(ctx))
+    eq(hl, k.highlight(ctx))
+  end)
+  it("git: uncommitted lines colour the line number (gitsigns numhl, no sign column)", function()
+    if vim.fn.executable "git" == 0 then skip "git missing" end
+    local dir = vim.fn.tempname()
+    vim.fn.mkdir(dir, "p")
+    local git = { "git", "-C", dir, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.hooksPath=/dev/null" }
+    vim.fn.writefile({ "a", "b", "c" }, dir .. "/f.txt")
+    vim.system(vim.list_extend(vim.deepcopy(git), { "init", "-q" })):wait()
+    vim.system(vim.list_extend(vim.deepcopy(git), { "add", "f.txt" })):wait()
+    vim.system(vim.list_extend(vim.deepcopy(git), { "commit", "-qm", "i" })):wait()
+    vim.fn.writefile({ "a", "B", "c", "new" }, dir .. "/f.txt")
+    vim.cmd.edit(dir .. "/f.txt")
+    T.load "gitsigns.nvim"
+    local function numhl()
+      local r = {}
+      for _, m in ipairs(vim.api.nvim_buf_get_extmarks(0, -1, 0, -1, { details = true })) do
+        if m[4].number_hl_group then r[m[2]] = m[4].number_hl_group end
+        ok(not (m[4].sign_text and m[4].sign_hl_group or ""):match "^GitSigns", "no git sign in the sign column")
+      end
+      return r
+    end
+    vim.wait(5000, function() return numhl()[3] ~= nil end)
+    eq({ [1] = "GitSignsChangeNr", [3] = "GitSignsAddNr" }, numhl())
+    vim.cmd "bwipeout!"
+  end)
+  it("command line: classic bottom line by default (vim.g.kraxli_cmdline), popup selectable", function()
+    eq("classic", vim.g.kraxli_cmdline)
+    local o = require("lazyvim.util").opts "noice.nvim"
+    eq("cmdline", o.cmdline.view)
+    eq("", o.cmdline.format.cmdline.icon)
+    eq(false, o.cmdline.format.search_down.conceal)
+    -- "popup" leaves LazyVim's noice cmdline untouched
+    vim.g.kraxli_cmdline = "popup"
+    local spec = dofile(vim.fn.stdpath "config" .. "/lua/plugins/noice.lua")
+    local p = { cmdline = {} }
+    spec.opts(nil, p)
+    eq(nil, p.cmdline.view)
+    eq(nil, p.cmdline.format)
+    vim.g.kraxli_cmdline = "classic"
+  end)
+  it("git: changed lines' number = strong yellow (dark) / dark green (light), normal weight", function()
+    local function fg(g) return vim.api.nvim_get_hl(0, { name = g, link = false }).fg end
+    local bg = vim.o.background
+    for mode, colour in pairs { dark = 0xffd700, light = 0x1b5e20 } do
+      vim.o.background = mode
+      for _, g in ipairs { "GitSignsChangeNr", "GitSignsStagedChangeNr", "GitSignsChangedeleteNr" } do
+        eq(colour, fg(g), mode .. " " .. g)
+      end
+      eq(vim.api.nvim_get_hl(0, { name = "LineNr", link = false }).bold, vim.api.nvim_get_hl(0, { name = "GitSignsChangeNr" }).bold)
+    end
+    vim.o.background = bg
+    vim.cmd.colorscheme "catppuccin-macchiato"
+    eq(0xffd700, fg "GitSignsChangeNr") -- survives a colorscheme reload
+  end)
   it("removed plugins stay removed", function() eq(false, LazyVim.has "lua-json5") end)
 end)

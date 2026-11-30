@@ -226,16 +226,10 @@ function M.setup_calendar()
     goto_prev_year = "<C-Up>",
     goto_today = "t",
   }
-  vim.cmd [[
-    function! KraxliCalendarAction(day, month, year, week, dir) abort
-      call v:lua.require('kraxli.notes').calendar_action(a:day, a:month, a:year)
-    endfunction
-    function! KraxliCalendarSign(day, month, year) abort
-      return v:lua.require('kraxli.notes').calendar_sign(a:day, a:month, a:year)
-    endfunction
-  ]]
-  vim.g.calendar_action = "KraxliCalendarAction"
-  vim.g.calendar_sign = "KraxliCalendarSign"
+  -- calendar-vim runs `call <g:calendar_action>(day, month, year, week, dir)` / `<g:calendar_sign>(day, month,
+  -- year)`, so a v:lua expression calls the Lua functions directly (extra arguments are ignored)
+  vim.g.calendar_action = "v:lua.require'kraxli.notes'.calendar_action"
+  vim.g.calendar_sign = "v:lua.require'kraxli.notes'.calendar_sign"
 end
 
 --- telekasten panel: pick a notes command

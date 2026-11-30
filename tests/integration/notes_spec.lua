@@ -54,6 +54,22 @@ describe("obsidian.nvim configured like telekasten", function()
       local d = vim.fn.maparg(lhs, "n", false, true).desc
       ok(d and d:match(pat), lhs .. ": " .. tostring(d))
     end
-    eq("KraxliCalendarAction", vim.g.calendar_action)
+    eq("v:lua.require'kraxli.notes'.calendar_action", vim.g.calendar_action)
+  end)
+  it("calendar-vim callbacks reach the Lua functions (calendar.vim's own call syntax, stubbed)", function()
+    local notes = require "kraxli.notes"
+    local orig_a, orig_s = notes.calendar_action, notes.calendar_sign
+    local got
+    notes.calendar_action = function(...) got = { ... } end
+    notes.calendar_sign = function(d) return d == 7 and 1 or 0 end
+    local ok_, err = pcall(function()
+      vim.cmd("call " .. vim.g.calendar_action .. "(7, 3, 2026, 10, 'V')")
+      eq({ 7, 3, 2026, 10, "V" }, got)
+      vim.cmd("let g:kraxli_cal_sign = " .. vim.g.calendar_sign .. "(7, 3, 2026)")
+      eq(1, vim.g.kraxli_cal_sign)
+      eq(0, vim.fn.exists "*KraxliCalendarAction")
+    end)
+    notes.calendar_action, notes.calendar_sign = orig_a, orig_s
+    assert(ok_, err)
   end)
 end)

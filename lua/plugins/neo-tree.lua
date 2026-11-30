@@ -1,4 +1,6 @@
 -- neo-tree (LazyVim extra) with the old AstroNvim customisations; oil handles directories
+local icons = require "kraxli.icons"
+
 return {
   "nvim-neo-tree/neo-tree.nvim",
   -- stylua: ignore
@@ -27,6 +29,31 @@ return {
           prefills = { paths = node.type == "directory" and node:get_id() or vim.fn.fnamemodify(node:get_id(), ":h") },
         }
       end,
+    },
+    -- AstroNvim's icons (folders, expanders, modified, git status)
+    default_component_configs = {
+      indent = { expander_collapsed = icons.FoldClosed, expander_expanded = icons.FoldOpened },
+      icon = {
+        folder_closed = icons.FolderClosed,
+        folder_open = icons.FolderOpen,
+        folder_empty = icons.FolderEmpty,
+        folder_empty_open = icons.FolderEmpty,
+        default = icons.DefaultFile,
+      },
+      modified = { symbol = icons.FileModified },
+      git_status = {
+        symbols = {
+          added = icons.GitAdd,
+          deleted = icons.GitDelete,
+          modified = icons.GitChange,
+          renamed = icons.GitRenamed,
+          untracked = icons.GitUntracked,
+          ignored = icons.GitIgnored,
+          unstaged = icons.GitUnstaged,
+          staged = icons.GitStaged,
+          conflict = icons.GitConflict,
+        },
+      },
     },
     filesystem = {
       hijack_netrw_behavior = "disabled", -- oil opens directories

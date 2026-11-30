@@ -21,6 +21,7 @@ For general LazyVim/Neovim API questions use the `neovim` skill (`~/.claude/skil
     `"+Name"` desc.
   - `lua/config/keymaps.lua`, `autocmds.lua` and `lua/kraxli/commands.lua` are **plugin-free** (plus
     overrides of LazyVim *core* keymaps). Options/filetypes: `lua/config/options.lua`.
+- **No Vimscript functions:** helpers are Lua (Vimscript callbacks for plugins = `v:lua.require'…'.fn`).
 - **OS checks** only via `require("kraxli.os")` (`is_win`/`is_unix`/`is_mac`); never use a bare
   `vim.fn.has(...)` as a condition (0 is truthy). Enforced by `tests/unit/os_spec.lua`.
 - **Every behaviour change** (vs. AstroNvim or vs. LazyVim defaults) gets an entry in `DEVIATIONS.md`.
@@ -39,7 +40,7 @@ lua/config/                options.lua, keymaps.lua, autocmds.lua, lazy.lua
 lua/kraxli/                ported helpers (namespaced to avoid module clashes)
   utils.lua                all old utils functions (paths, pandoc, checkboxes, sys_app_open, …)
   commands.lua             plugin-free user commands + cnoreabbrevs (expand only at the start of the : command line)
-  vimfuncs.lua             Header_promote / Header_demote / NumberedList (Vimscript, verbatim)
+  markdown.lua             header_promote / header_demote / numbered_list (Lua ports of the old Vimscript)
   confirm_popup.lua        popup replacement for vim.fn.confirm (setup() called from keymaps.lua)
   iron.lua                 REPL helpers + python backend selection (uv / ipython / python)
   term.lua                 terminal helpers on Snacks.terminal (open/toggle/send/pick)
@@ -47,13 +48,14 @@ lua/kraxli/                ported helpers (namespaced to avoid module clashes)
   grug.lua                 shared grug-far opener
   whichkey.lua             cursor for the which-key popup (<Down>/<C-j>/<Up>/<C-k> move, <CR>/<C-l> run, <Left>/<C-h> back)
   os.lua                   OS checks
+  icons.lua                AstroNvim's icon set (data; used by plugins/icons, blink, neo-tree, trouble, options)
 lua/plugins/               one file per plugin/topic (see below)
 tests/                     run.sh, harness.lua, unit/*_spec.lua (-u NONE), integration/*_spec.lua (full config)
 ```
 
 Plugin files: `snacks` (picker extras, terminals, spelling, image hover, `q`-close + lazygit-Esc autocmds,
 which-key groups), `bufferline`, `persistence`, `smart-splits` (+ kitty backend), `flash`, `gitsigns`,
-`trouble`, `colorscheme` (catppuccin-macchiato), `mini` (surround/move/snippets/icons/indentscope/ai),
+`trouble`, `colorscheme` (catppuccin-macchiato), `icons` (LazyVim icons = AstroNvim's), `mini` (surround/move/snippets/icons/indentscope/ai),
 `noice`, `oil`, `neo-tree`, `grug-far`, `sidekick`, `blink` (blink + copilot.lua + sources), `iron`, `r`,
 `quarto`, `uv`, `venv-selector` (disabled), `dap`, `lsp` (lspconfig + mason), `conform`, `lint`,
 `treesitter`, `sql`, `rest` (kulala group label), `neotest`, `refactoring`, `overseer`, `org`, `obsidian`, `writing` (abolish,
@@ -70,9 +72,12 @@ ui.{mini-indentscope, treesitter-context}, util.rest.
 
 ## Key decisions (details and reasons in DEVIATIONS.md)
 
-- **UI like LazyVim:** noice cmdline/messages, snacks notifier defaults, LazyVim blink cmdline completion
+- **UI like LazyVim:** noice messages, noice cmdline at the bottom (`vim.g.kraxli_cmdline = "classic"`,
+  `"popup"` = LazyVim popup), snacks notifier defaults, LazyVim blink cmdline completion
   with the old cmdline keys (`<Up>/<C-k>`, `<Down>/<C-j>`, `<Tab>`, `<Left>/<Esc>`, `<CR>`, `<Right>`).
-  noice hides basedpyright's LSP progress. Thin indent-scope line (`▏`).
+  noice hides basedpyright's LSP progress. Thin indent-scope line (`▏`). AstroNvim's icons
+  (`kraxli/icons.lua`); git changes = coloured line numbers (gitsigns `numhl`, no sign column; changed lines
+  `#ffd700` dark / `#1b5e20` light).
 - **One tool per job:** snacks picker (no telescope/fzf), oil + neo-tree (no mini.files), gitsigns (no
   mini.diff), ruff only for Python format/imports (+ basedpyright), marksman only for markdown
   (`markdown_oxide` disabled), uv.nvim for venvs (venv-selector disabled), markdown-preview only (no
@@ -86,7 +91,7 @@ ui.{mini-indentscope, treesitter-context}, util.rest.
 - **Project cwd:** single owner = `kraxli_autochdir` (BufEnter → `LazyVim.root()`, real files only, never
   `$HOME` or `/`); `<leader>fp` = snacks projects picker with the same markers.
 - **Python REPL:** iron (`<leader>r…` in python/quarto); quarto runner keys win in quarto buffers.
-- Kept AstroNvim-style choices: `wrap`, no `relativenumber`, `conceallevel=1`, custom listchars/showbreak,
+- Kept AstroNvim-style choices: `cmdheight=0`, `wrap`, no `relativenumber`, `conceallevel=1`, custom listchars/showbreak,
   no swapfile, diagnostics virtual text on current line only / no underline, `<C-s>` unmapped,
   `<leader>uf`=buffer / `uF`=global, `q` closes file buffers (`Q` records).
 

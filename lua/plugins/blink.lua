@@ -11,6 +11,27 @@ local function copilot_action(action)
   end
 end
 
+--- Menu kind icon like AstroNvim's blink setup (mini.icons); falls back to blink's own ctx.kind_icon.
+local function kind_icon(ctx)
+  local icon, hl = ctx.kind_icon, ctx.kind_hl
+  local ok, mini_icons = pcall(require, "mini.icons")
+  if ok and _G.MiniIcons then
+    local src = ctx.item.source_name
+    if src == "LSP" then
+      local i, h = mini_icons.get("lsp", ctx.kind or "")
+      if i then
+        icon = i
+        if not (hl and hl:match "^HexColor") then hl = h end -- keep colour swatches (tailwind etc.)
+      end
+    elseif src == "Path" then
+      icon, hl = mini_icons.get(ctx.kind == "Folder" and "directory" or "file", ctx.label)
+    elseif src == "Snippets" then
+      icon, hl = mini_icons.get("lsp", "snippet")
+    end
+  end
+  return { text = icon .. ctx.icon_gap, highlight = hl }
+end
+
 local function git_per_filetype(opts, source)
   opts.sources = opts.sources or {}
   opts.sources.per_filetype = opts.sources.per_filetype or {}
@@ -79,6 +100,16 @@ return {
       -- picked (<Down>/<C-j>/<Tab>); moving through the list inserts the item (LazyVim: first item preselected)
       opts.completion.list = vim.tbl_deep_extend("force", opts.completion.list or {}, {
         selection = { preselect = false, auto_insert = true },
+      })
+      -- AstroNvim's menu icons: mini.icons glyphs/colours for LSP kinds, file/folder icons for paths,
+      -- the mini.icons snippet icon for snippets; other sources keep LazyVim's kind icons
+      opts.completion.menu = opts.completion.menu or {}
+      opts.completion.menu.draw = opts.completion.menu.draw or {}
+      opts.completion.menu.draw.components = vim.tbl_deep_extend("force", opts.completion.menu.draw.components or {}, {
+        kind_icon = {
+          text = function(ctx) return kind_icon(ctx).text end,
+          highlight = function(ctx) return kind_icon(ctx).highlight end,
+        },
       })
 
       opts.sources = opts.sources or {}

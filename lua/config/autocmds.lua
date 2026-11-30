@@ -66,8 +66,8 @@ autocmd("FileType", {
     for name, ext in pairs { Pandoc2Docx = "docx", Pandoc2Html = "html", Pandoc2Pdf = "pdf" } do
       vim.api.nvim_buf_create_user_command(ev.buf, name, function() utils().pandoc2(ext) end, { desc = "pandoc → " .. ext })
     end
-    vim.keymap.set("n", "<leader>zh", "<cmd>call Header_promote()<CR>", { buffer = ev.buf, desc = "Header promote" })
-    vim.keymap.set("n", "<leader>zH", "<cmd>call Header_demote()<CR>", { buffer = ev.buf, desc = "Header demote" })
+    vim.keymap.set("n", "<leader>zh", function() require("kraxli.markdown").header_promote() end, { buffer = ev.buf, desc = "Header promote" })
+    vim.keymap.set("n", "<leader>zH", function() require("kraxli.markdown").header_demote() end, { buffer = ev.buf, desc = "Header demote" })
   end,
 })
 

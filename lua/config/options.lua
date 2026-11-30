@@ -11,6 +11,8 @@ local kos = require "kraxli.os"
 -- globals ---------------------------------------------------------------------
 vim.g.autoformat = false
 vim.g.ai_cmp = false
+-- command line: "classic" = at the bottom of the screen (like AstroNvim), "popup" = LazyVim's popup
+vim.g.kraxli_cmdline = vim.g.kraxli_cmdline or "classic" -- or "popup"
 vim.g.lazyvim_python_lsp = "basedpyright"
 vim.g.root_spec = {
   { ".git", "pyproject.toml", "uv.lock", ".gitignore", "_darcs", ".hg", ".bzr", ".svn" },
@@ -32,6 +34,10 @@ opt.conceallevel = 1
 opt.list = true
 opt.listchars = { tab = "│→", extends = "⟩", precedes = "⟨", trail = "·", nbsp = "␣" }
 opt.showbreak = "↪ "
+-- AstroNvim's fold icons (LazyVim: foldopen/foldclose = chevrons)
+local icons = require "kraxli.icons"
+opt.fillchars:append { foldopen = icons.FoldOpened, foldclose = icons.FoldClosed }
+opt.cmdheight = 0 -- AstroNvim: no empty command-line row; it appears only while typing a command (LazyVim: 1)
 opt.swapfile = false
 opt.wrap = true
 opt.relativenumber = false

@@ -1,7 +1,5 @@
 --- Plugin-free user commands and command-line abbreviations (from the old commands.lua + raw.lua).
 --- Plugin commands live in their plugin files (lua/plugins/*.lua).
-require "kraxli.vimfuncs"
-
 local cmd = vim.api.nvim_create_user_command
 local utils = function() return require "kraxli.utils" end
 
@@ -10,9 +8,10 @@ cmd("Q", "q", { desc = "Quit" })
 cmd("Qa", "qa", { desc = "Quit all" })
 
 -- text -----------------------------------------------------------------------
-cmd("HeaderPromote", "call Header_promote()", { desc = "Markdown header promote" })
-cmd("HeaderDemote", "call Header_demote()", { desc = "Markdown header demote" })
-vim.cmd [[command! -nargs=0 -range=% Number <line1>,<line2>s/^\s*\zs/\=(line('.') - <line1>+1).'. ']]
+local md = function() return require "kraxli.markdown" end
+cmd("HeaderPromote", function() md().header_promote() end, { desc = "Markdown header promote" })
+cmd("HeaderDemote", function() md().header_demote() end, { desc = "Markdown header demote" })
+cmd("Number", function(o) md().numbered_list(o.line1, o.line2) end, { range = "%", desc = "Number lines (1. 2. …)" })
 cmd("WordCount", function()
   -- old version fed "<c-g>" literally; use real keycodes
   vim.api.nvim_feedkeys(vim.keycode "gvg<C-g><Esc>", "n", false)

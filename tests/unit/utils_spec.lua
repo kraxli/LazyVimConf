@@ -8,7 +8,7 @@ describe("utils", function()
       "send_visual_lines_to_ipython", "quick_notification", "vim_opt_toggle", "async_run", "toggle_qf",
       "get_visual_selection", "get_visual_range", "get_visual_lines", "rm_trailing_spaces", "execute", "google",
       "sys_app_open", "openExplorer", "cacheClean", "better_search", "insert_list_bullet", "reset_cursor_pos",
-      "handle_checkbox_line", "handle_checkbox_bullets", "handle_checkbox_range", "select_checkbox",
+      "toggle_checkbox", "toggle_checkbox_range", "toggle_checkbox_visual", "select_checkbox",
     } do
       ok(type(U[name]) == "function", "missing utils." .. name)
     end
@@ -24,37 +24,48 @@ describe("utils", function()
   end)
 
   describe("checkboxes", function()
-    for _, b in ipairs { "-", "*", "+" } do
+    for _, b in ipairs { "-", "*", "+", "1.", "2)" } do
       it("cycles plain -> [ ] -> [x] -> plain for '" .. b .. "'", function()
         T.scratch { "  " .. b .. " item" }
-        vim.api.nvim_win_set_cursor(0, { 1, 4 })
-        U.handle_checkbox_line "."
+        local text = #("  " .. b .. " ") -- column of "item"
+        vim.api.nvim_win_set_cursor(0, { 1, text + 2 })
+        U.toggle_checkbox()
         eq("  " .. b .. " [ ] item", vim.fn.getline ".")
-        eq(8, vim.api.nvim_win_get_cursor(0)[2], "cursor shifted by the added text")
-        U.handle_checkbox_line "."
+        eq(text + 6, vim.api.nvim_win_get_cursor(0)[2], "cursor stays on the same text")
+        U.toggle_checkbox()
         eq("  " .. b .. " [x] item", vim.fn.getline ".")
-        U.handle_checkbox_line "."
+        U.toggle_checkbox()
         eq("  " .. b .. " item", vim.fn.getline ".")
+        eq(text + 2, vim.api.nvim_win_get_cursor(0)[2])
       end)
     end
 
-    it("bare bullet", function()
+    it("bare bullet gets an empty checkbox", function()
       T.scratch { "-" }
-      U.handle_checkbox_line "."
-      eq("- [ ]", vim.fn.getline ".")
+      U.toggle_checkbox()
+      eq("- [ ] ", vim.fn.getline ".")
     end)
 
-    it("handle_checkbox_range uses '< and '>", function()
+    it("partial states ([.] [o] [O] [/] …) -> [x]; non-list lines unchanged", function()
+      T.scratch { "- [.] a", "- [O] b", "- [/] c", "plain text", "# header" }
+      for l = 1, 5 do U.toggle_checkbox(l) end
+      eq({ "- [x] a", "- [x] b", "- [x] c", "plain text", "# header" }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+    end)
+
+    it("toggle_checkbox_range / toggle_checkbox_visual", function()
       T.scratch { "- a", "- b", "- c" }
-      vim.fn.setpos("'<", { 0, 1, 1, 0 })
-      vim.fn.setpos("'>", { 0, 2, 1, 0 })
-      U.handle_checkbox_range()
+      U.toggle_checkbox_range(2, 1)
       eq({ "- [ ] a", "- [ ] b", "- c" }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+      vim.api.nvim_win_set_cursor(0, { 2, 0 })
+      vim.cmd "normal! Vj"
+      U.toggle_checkbox_visual()
+      eq({ "- [ ] a", "- [x] b", "- [ ] c" }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+      eq("n", vim.fn.mode())
     end)
 
     it("select_checkbox replaces the marker", function()
       T.scratch({ "- [ ] task" }, "markdown")
-      stub(vim.ui, "select", function(items, _, cb) cb(items[3]) end)
+      stub(vim.ui, "select", function(items, _, cb) cb(vim.iter(items):find(function(i) return i.char == "x" end)) end)
       U.select_checkbox()
       eq("- [x] task", vim.fn.getline ".")
     end)

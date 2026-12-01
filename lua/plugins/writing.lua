@@ -1,6 +1,9 @@
 -- writing plugins (old writingX.lua + render-markdown*.lua)
 local utils = function() return require "kraxli.utils" end
 
+-- filetypes with markdown-style lists (bullets.vim + checkbox toggle)
+local list_fts = { "markdown", "quarto", "gitcommit", "plaintex", "text", "tex" }
+
 return {
   {
     "tpope/vim-abolish",
@@ -84,9 +87,9 @@ return {
   },
   {
     "dkarter/bullets.vim",
-    ft = { "markdown", "plaintex", "text", "tex" },
+    ft = list_fts,
     init = function()
-      vim.g.bullets_enabled_file_types = { "markdown", "plaintex", "text", "tex" }
+      vim.g.bullets_enabled_file_types = list_fts
       vim.g.bullets_delete_last_bullet_if_empty = 1
       vim.g.bullets_auto_indent_after_colon = 1
       vim.g.bullets_max_alpha_characters = 2
@@ -117,8 +120,12 @@ return {
     end,
     -- stylua: ignore
     keys = {
-      { "<leader>zt", function() utils().handle_checkbox_bullets() end, desc = "Toggle checkbox" },
-      { "<leader>zt", ":<C-u>lua require('kraxli.utils').handle_checkbox_range()<CR>", mode = "v", silent = true, desc = "Toggle checkbox" },
+      -- one checkbox toggle (kraxli/utils.lua): - x -> - [ ] x -> - [x] x -> - x
+      { "<leader>zt", function() utils().toggle_checkbox() end, desc = "Toggle checkbox" },
+      { "<leader>zt", function() utils().toggle_checkbox_visual() end, mode = "x", desc = "Toggle checkboxes" },
+      -- <C-Space> only in list buffers (elsewhere it stays flash's treesitter selection)
+      { "<C-Space>", function() utils().toggle_checkbox() end, ft = list_fts, desc = "Toggle checkbox" },
+      { "<C-Space>", function() utils().toggle_checkbox_visual() end, mode = "x", ft = list_fts, desc = "Toggle checkboxes" },
     },
   },
   {

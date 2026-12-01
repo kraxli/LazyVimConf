@@ -25,18 +25,6 @@ describe("notes (telekasten behaviour on obsidian.nvim)", function()
     eq("2026-W48", N.week_id(os.time { year = 2026, month = 11, day = 29, hour = 12 }))
     eq("2021-W52", N.week_id(os.time { year = 2022, month = 1, day = 2, hour = 12 })) -- ISO 2021-W52
   end)
-  it("toggle_todo cycles like telekasten (n + visual range)", function()
-    T.scratch { "- task", "- [ ] open", "- [x] done", "plain", "  - indented" }
-    for l = 1, 5 do
-      vim.api.nvim_win_set_cursor(0, { l, 0 })
-      N.toggle_todo()
-    end
-    eq({ "- [ ] task", "- [x] open", "- done", "- [ ] plain", "  - [ ] indented" }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
-    vim.fn.setpos("'<", { 0, 1, 1, 0 })
-    vim.fn.setpos("'>", { 0, 2, 1, 0 })
-    N.toggle_todo { v = true }
-    eq({ "- [x] task", "- open" }, vim.api.nvim_buf_get_lines(0, 0, 2, false))
-  end)
   it("current_link / link_under_cursor", function()
     local home = vim.fn.tempname()
     vim.fn.mkdir(home .. "/daily", "p")

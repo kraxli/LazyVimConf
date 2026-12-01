@@ -44,7 +44,7 @@ lua/kraxli/                ported helpers (namespaced to avoid module clashes)
   confirm_popup.lua        popup replacement for vim.fn.confirm (setup() called from keymaps.lua)
   iron.lua                 REPL helpers + python backend selection (uv / ipython / python)
   term.lua                 terminal helpers on Snacks.terminal (open/toggle/send/pick)
-  notes.lua                telekasten behaviour on obsidian.nvim (weekly notes, toggle_todo, links, calendar, panel)
+  notes.lua                telekasten behaviour on obsidian.nvim (weekly notes, links, calendar, panel)
   grug.lua                 shared grug-far opener
   whichkey.lua             cursor for the which-key popup (<Down>/<C-j>/<Up>/<C-k> move, <CR>/<C-l> run, <Left>/<C-h> back)
   os.lua                   OS checks
@@ -119,7 +119,7 @@ ui.{mini-indentscope, treesitter-context}, util.rest.
 | `t` / `T` | terminals / neotest |
 | `v` / `V` | python env (uv) / markdown preview |
 | `y` | yank paths |
-| `z` | notes (obsidian with the telekasten keys), text helpers (`zt` checkbox, `zh/zH` headers, `zw`, `zb`) |
+| `z` | notes (obsidian with the telekasten keys), text helpers (`zt` checkbox (also `<C-Space>` in list buffers), `zh/zH` headers, `zw`, `zb`) |
 | `.` / `<CR>` | set cwd to file dir / next `<++>` template |
 
 ## Tests & verification

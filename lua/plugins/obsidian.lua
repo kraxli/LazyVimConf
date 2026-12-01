@@ -27,7 +27,7 @@ local function panel()
     { "browse media", function() N().browse_media() end },
     { "preview image", function() N().preview_img() end },
     { "show calendar", function() vim.cmd "CalendarVR" end },
-    { "toggle todo", function() N().toggle_todo() end },
+    { "toggle todo", function() require("kraxli.utils").toggle_checkbox() end },
   }
 end
 
@@ -72,8 +72,6 @@ return {
       { prefix .. "W", function() N().goto_thisweek() end, desc = "Goto this week" },
       { prefix .. "y", function() N().yank_notelink() end, desc = "Yank note link" },
       { prefix .. "z", panel, desc = "Panel" },
-      { "<c-space>", function() N().toggle_todo() end, desc = "Toggle checkbox" },
-      { "<c-space>", ":<C-u>lua require('kraxli.notes').toggle_todo({ v = true })<CR>", mode = "v", silent = true, desc = "Toggle checkbox" },
       { "]]", function() require("obsidian.actions").insert_link() end, mode = "i", ft = "markdown", desc = "Insert note link" },
     },
     init = function()

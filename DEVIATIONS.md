@@ -193,6 +193,18 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   changed+deleted lines. Re-applied on `ColorScheme` and when `background` changes (`lua/plugins/gitsigns.lua`).
   Added/deleted lines keep the colorscheme's green/red.
 
+- **One checkbox toggle** (user request, 2026-12-01; same change as in `nvim-astro-claude`):
+  `utils.toggle_checkbox` replaces `handle_checkbox_line/_bullets/_range` and telekasten's `toggle_todo`
+  (removed from `kraxli/notes.lua`). Bullets `-` `*` `+` and numbered items (`1.` `2)`):
+  `- x` → `- [ ] x` → `- [x] x` → `- x`; partial states (`[.]` `[o]` `[O]` `[/]` `[>]` …) → `[x]`; lines that
+  are no list item are left alone (toggle_todo used to turn any text into `- [ ] text`); the cursor stays on
+  the same text. Keys: `<leader>zt` (n, x = selected lines) and `<C-Space>` (n, x), the latter now
+  buffer-local in list filetypes (it was obsidian's global key; elsewhere `<C-Space>` stays flash's
+  treesitter selection); obsidian panel "toggle todo" uses it too. The checkbox picker
+  (`select_checkbox`) offers bullets.vim's `[.]` `[o]` `[O]` states as well. bullets.vim also runs in
+  `quarto` and `gitcommit`. Not ported from nvim-astro-claude: bullets' `<leader>x` toggle (here `<leader>x`
+  is LazyVim's lists/trouble prefix) and the render-markdown checkbox icons (no render-markdown here).
+
 ## 5c. Overlaps removed after the transition (user decision, 2026-11-29)
 
 - **Python formatting: ruff only.** conform `python = { "ruff_organize_imports", "ruff_format" }`; the

@@ -71,4 +71,29 @@ function M.pick()
   end)
 end
 
+--- Terminal-mode <Esc> for apps that use <Esc> themselves (lazygit, AI CLIs): a single <Esc> goes to the
+--- app, a second <Esc> within `ms` switches to normal mode (like snacks' term_normal).
+---@param buf integer
+---@param ms? integer default 200
+function M.double_esc(buf, ms)
+  local timer = assert(vim.uv.new_timer())
+  vim.keymap.set("t", "<Esc>", function()
+    if timer:is_active() then
+      timer:stop()
+      return "<C-\\><C-n>"
+    end
+    timer:start(ms or 200, 0, function() end)
+    return "<Esc>"
+  end, { buffer = buf, expr = true, nowait = true, desc = "<Esc> to the app, <Esc><Esc> normal mode" })
+  -- two very fast <Esc> can arrive as one <M-Esc> key
+  vim.keymap.set("t", "<M-Esc>", "<C-\\><C-n>", { buffer = buf, desc = "Terminal normal mode" })
+  vim.api.nvim_create_autocmd("BufWipeout", {
+    buffer = buf,
+    once = true,
+    callback = function()
+      if not timer:is_closing() then timer:close() end
+    end,
+  })
+end
+
 return M

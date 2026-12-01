@@ -162,14 +162,12 @@ return {
           end
         end,
       })
-      -- lazygit handles <Esc> itself
+      -- lazygit handles <Esc> itself: <Esc> goes to lazygit, <Esc><Esc> = terminal normal mode
       vim.api.nvim_create_autocmd("TermOpen", {
         group = vim.api.nvim_create_augroup("kraxli_lazygit_esc", { clear = true }),
-        desc = "Pass <Esc> through to lazygit",
+        desc = "lazygit: <Esc> to lazygit, <Esc><Esc> normal mode",
         callback = function(ev)
-          if vim.api.nvim_buf_get_name(ev.buf):find("lazygit", 1, true) then
-            vim.keymap.set("t", "<Esc>", "<Esc>", { buffer = ev.buf, nowait = true, desc = "Send <Esc> to lazygit" })
-          end
+          if vim.api.nvim_buf_get_name(ev.buf):find("lazygit", 1, true) then require("kraxli.term").double_esc(ev.buf) end
         end,
       })
     end,

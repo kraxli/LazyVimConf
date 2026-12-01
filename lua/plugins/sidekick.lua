@@ -93,14 +93,12 @@ return {
       },
     },
     init = function()
-      -- sidekick CLIs receive <Esc> themselves
+      -- sidekick CLIs receive <Esc> themselves: <Esc> goes to the CLI, <Esc><Esc> = terminal normal mode
       vim.api.nvim_create_autocmd("FileType", {
         group = vim.api.nvim_create_augroup("kraxli_sidekick_esc", { clear = true }),
         pattern = "sidekick_terminal",
-        desc = "Pass <Esc> through to sidekick CLI",
-        callback = function(args)
-          vim.keymap.set("t", "<Esc>", "<Esc>", { buffer = args.buf, nowait = true, desc = "Send <Esc> to CLI" })
-        end,
+        desc = "sidekick CLI: <Esc> to the CLI, <Esc><Esc> normal mode",
+        callback = function(args) require("kraxli.term").double_esc(args.buf) end,
       })
     end,
   },

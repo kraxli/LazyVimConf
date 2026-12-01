@@ -205,6 +205,12 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   `quarto` and `gitcommit`. Not ported from nvim-astro-claude: bullets' `<leader>x` toggle (here `<leader>x`
   is LazyVim's lists/trouble prefix) and the render-markdown checkbox icons (no render-markdown here).
 
+- **`<Esc><Esc>` = normal mode in lazygit and sidekick terminals** (user request, 2026-12-01): a single
+  `<Esc>` still goes to lazygit / the AI CLI; a second `<Esc>` within 200 ms switches to terminal normal
+  mode (`kraxli.term.double_esc`, like snacks' `term_normal`; also `<M-Esc>`, which is what two very fast
+  `<Esc>` can arrive as). Before, `<Esc>` there was only passed through (normal mode only via `jj` /
+  `<C-n>` / `<C-\><C-n>`). Other terminals keep the global single-`<Esc>` → normal mode.
+
 ## 5c. Overlaps removed after the transition (user decision, 2026-11-29)
 
 - **Python formatting: ruff only.** conform `python = { "ruff_organize_imports", "ruff_format" }`; the

@@ -27,11 +27,30 @@ describe("autocmds", function()
     T.file("c.md", { "x" })
     eq("de,en", vim.bo.spelllang)
   end)
-  it("sidekick terminal gets <Esc> passthrough", function()
+  local function check_double_esc(what)
+    local m = vim.fn.maparg("<Esc>", "t", false, true)
+    eq(1, m.buffer, what .. ": buffer-local <Esc>")
+    eq(1, m.expr, what)
+    eq("<Esc>", m.callback(), what .. ": first <Esc> goes to the app")
+    eq("<C-\\><C-n>", m.callback(), what .. ": second <Esc> (within 200 ms) = normal mode")
+    vim.wait(250)
+    eq("<Esc>", m.callback(), what .. ": after the timeout <Esc> goes to the app again")
+    eq("<C-\\><C-n>", vim.fn.maparg("<M-Esc>", "t", false, true).rhs, what .. ": fast <Esc><Esc> as <M-Esc>")
+  end
+  it("sidekick terminal: <Esc> to the CLI, <Esc><Esc> normal mode", function()
     local buf = T.scratch {}
     vim.bo[buf].filetype = "sidekick_terminal"
-    eq("<Esc>", vim.fn.maparg("<Esc>", "t", false, true).rhs)
-    eq(1, vim.fn.maparg("<Esc>", "t", false, true).buffer)
+    check_double_esc "sidekick"
+  end)
+  it("lazygit terminal: <Esc> to lazygit, <Esc><Esc> normal mode", function()
+    local dir = vim.fn.tempname()
+    vim.fn.mkdir(dir, "p")
+    local script = dir .. "/lazygit"
+    vim.fn.writefile({ "#!/bin/sh", "exec cat" }, script)
+    vim.fn.setfperm(script, "rwx------")
+    vim.cmd.terminal(script)
+    check_double_esc "lazygit"
+    vim.cmd "bwipeout!"
   end)
   it("autochdir ignores URL buffers and files outside a project", function()
     local before = vim.fn.getcwd()

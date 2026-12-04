@@ -180,8 +180,9 @@ return {
     end,
     opts = {
       plugins = { spelling = { enabled = false } }, -- z= uses the snacks picker
-      -- popup after 50 ms (default 200; plugin popups like marks/registers stay instant)
-      delay = function(ctx) return ctx.plugin and 0 or 50 end,
+      -- popup after 200 ms (= which-key default, same as AstroNvim; plugin popups like marks/registers
+      -- stay instant). 50 ms made the popup flash on fast leader mappings like <leader>e.
+      delay = function(ctx) return ctx.plugin and 0 or 200 end,
       spec = {
         { "<leader>p", group = "packages" },
         { "<leader>y", group = "yank" },

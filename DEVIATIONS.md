@@ -336,8 +336,9 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   item was picked with `<Down>`/`<C-j>`/`<Tab>` (LazyVim preselects the first item, so `<CR>` accepted it).
 
 - **Snappier keys** (user request): `timeoutlen = 200` (LazyVim 300, old AstroNvim 500) — shorter wait after
-  keys that start a longer mapping (`jj`/`jk`, `]]`, `q`, `>` …); which-key popup `delay` 50 ms (default 200;
-  plugin popups 0).
+  keys that start a longer mapping (`jj`/`jk`, `]]`, `q`, `>` …); which-key popup `delay` 200 ms (= default;
+  plugin popups 0; was 50 ms, which made the popup flash on fast mappings like `<leader>e`). Same
+  values in the AstroNvim config `~/.config/nvim-astro-cl`.
 
 - **`q:` no longer mapped** (user request; old: `q:` → `:`): it made `q` (close buffer) wait for
   `timeoutlen`. `q` now acts instantly; command history via `<leader>:` (snacks picker), the
@@ -395,7 +396,8 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
 - **R.nvim**: the old `graphical_device` local was never passed to R.nvim, so it isn't ported.
   `view_df.open_app` now opens visidata in a Snacks terminal instead of toggleterm.
 - **`zb` / `sb` / `zi`** use register `z` (`"zciw**<C-r>z**`) instead of vim-sandwich's `sa*`.
-- **German spell file**: `spelllang=de,en` needs `de.utf-8.spl`; it was copied from the AstroNvim data
+- **German spell file**: `spelllang=de_ch,en` (Swiss German, user request; old: `de,en`) needs `de.utf-8.spl`
+  (its `de_ch` region: `ss` instead of `ß`); it was copied from the AstroNvim data
   dir (`~/.local/share/nvim.astro/site/spell/`) to `~/.local/share/nvim/site/spell/`, so Neovim does
   not prompt to download it.
 - **smart-splits v2**: `at_edge` moved to `move.at_edge`. The kitty integration is now the separate

@@ -11,8 +11,8 @@ local autocmd = vim.api.nvim_create_autocmd
 autocmd("FileType", {
   group = augroup "text_spell",
   pattern = { "gitcommit", "markdown", "markdown.*", "text", "plaintex", "quarto" },
-  desc = "spelllang de,en for text documents",
-  callback = function() vim.opt_local.spelllang = "de,en" end,
+  desc = "spelllang de_ch,en (Swiss German) for text documents",
+  callback = function() vim.opt_local.spelllang = "de_ch,en" end,
 })
 
 -- enter insert mode in terminals

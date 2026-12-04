@@ -9,6 +9,7 @@ dir_vd_temp = "~/.vd_temp/" -- from global_vars.lua (used by visidata helpers)
 local kos = require "kraxli.os"
 
 -- globals ---------------------------------------------------------------------
+vim.g.maplocalleader = "," -- user request (= AstroNvim; LazyVim default "\\")
 vim.g.autoformat = false
 vim.g.ai_cmp = false
 -- command line: "classic" = at the bottom of the screen (like AstroNvim), "popup" = LazyVim's popup
@@ -41,7 +42,6 @@ opt.cmdheight = 0 -- AstroNvim: no empty command-line row; it appears only while
 opt.swapfile = false
 opt.wrap = true
 opt.relativenumber = false
-opt.timeoutlen = 200 -- wait for the rest of a mapping (jj/jk, ]], q…); LazyVim 300, old AstroNvim 500
 opt.spellfile = vim.fn.stdpath "config" .. "/spell/en.utf-8.add"
 opt.thesaurus = vim.fn.stdpath "config" .. "/spell/mthesaur.txt"
 -- 'magic' stays at Neovim's default (on); the old `magic = false` was dropped on purpose.

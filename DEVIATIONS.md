@@ -59,7 +59,7 @@ Legend:
 
 | Key | Old / LazyVim | New behaviour | Type |
 |---|---|---|---|
-| `<leader>t*` (vim-table-mode defaults: `tm`, `tt`, `tfa`, `tdd`, …) | table-mode's default prefix `<leader>t` overlapped the terminal keys (`<leader>tf`, `<leader>td`) in the old config too | table-mode prefix **`<localleader>t`** (`\tm` toggle, `\tt` tableize, …) | Moved |
+| `<leader>t*` (vim-table-mode defaults: `tm`, `tt`, `tfa`, `tdd`, …) | table-mode's default prefix `<leader>t` overlapped the terminal keys (`<leader>tf`, `<leader>td`) in the old config too | table-mode prefix **`<localleader>t`** (`,tm` toggle, `,tt` tableize, …) | Moved |
 | `<leader>D` | LazyVim `lang.sql` maps it to "Toggle DBUI", clobbering the codediff `<leader>D` group | DBUI on **`<leader>Du`** | Moved (LazyVim override) |
 | `<leader>rc/ra/rb/rA/rl/rs/rE` in quarto buffers | both iron and quarto mapped them (old winner: undefined autocmd order) | quarto runner keys win in quarto buffers; iron keeps the rest of `<leader>r*` | Fixed |
 | insert `]]` | telekasten "insert link" was a **global** insert map (typing `]]` in any file, e.g. `a[b[1]]`, triggered it) | only in markdown / telekasten buffers | Fixed |
@@ -335,9 +335,9 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   `completion.list.selection = { preselect = false, auto_insert = true }`. `<CR>` inserts a newline unless an
   item was picked with `<Down>`/`<C-j>`/`<Tab>` (LazyVim preselects the first item, so `<CR>` accepted it).
 
-- **Snappier keys** (user request): `timeoutlen = 200` (LazyVim 300, old AstroNvim 500) — shorter wait after
-  keys that start a longer mapping (`jj`/`jk`, `]]`, `q`, `>` …); which-key popup `delay` 200 ms (= default;
-  plugin popups 0; was 50 ms, which made the popup flash on fast mappings like `<leader>e`). Same
+- **Key timing** (user request): `timeoutlen` = LazyVim's 300 ms (old AstroNvim 500) — wait after keys
+  that start a longer mapping (`jj`/`jk`, `]]`, `q`, `>`, `,` …); which-key popup `delay` 300 ms (default
+  200; plugin popups 0; an earlier 50 ms made the popup flash on fast mappings like `<leader>e`). Same
   values in the AstroNvim config `~/.config/nvim-astro-cl`.
 
 - **`q:` no longer mapped** (user request; old: `q:` → `:`): it made `q` (close buffer) wait for
@@ -406,9 +406,9 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   activates in a kitty with `allow_remote_control` + `listen_on`; there is no `~/.config/kitty/kitty.conf`
   yet, so kitty⇄nvim pane navigation was not active in the old setup either.
 
-- `maplocalleader`: the old config used the AstroNvim default `,`. The new config uses `\` (LazyVim
-  default, used by LazyVim extras and the R.nvim which-key groups). All old custom maps use
-  `<leader>`, except R.nvim's internal `<localleader>` maps and object-browser keys.
+- `maplocalleader` is `,` (user request; = the old AstroNvim config; LazyVim default `\`). Set in
+  `lua/config/options.lua`, so LazyVim extras (vimtex `,ll` …), R.nvim and table-mode (`,tm`) use it.
+  Side effect: `,` (repeat `f`/`t` backwards) waits `timeoutlen` because `,…` mappings exist.
 - `i_`, `a_`, `i-`, `a-` … pair text objects come from **mini.ai** instead of the old `f…F…` normal-mode
   maps. mini.ai can also search across lines (n_lines), so results differ in edge cases.
 - `ak` (treesitter `@block.outer`) moves to mini.ai custom textobjects. If that is not set up,

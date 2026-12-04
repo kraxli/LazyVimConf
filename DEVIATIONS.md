@@ -318,6 +318,19 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   opening them); org.nvim on `.org` files, `:Org` and its global keys (old: VeryLazy); quicker.nvim on the
   `qf` filetype and `<leader>xq`/`xl` (old: VeryLazy). Behaviour is unchanged once loaded.
 
+- **Faster markdown buffers** (user request, measured in a real terminal; same fixes in the AstroNvim
+  config `~/.config/nvim-astro-cl`). Opening a big note in the vault took 2.0–2.5 s, now ~1.2 s:
+  - `queries/markdown_inline/matchup.scm` replaces vim-matchup's query with an equivalent one (open and
+    close delimiters as separate anchored patterns). The plugin's version took ~430 ms to compile on
+    the first markdown buffer of every session, this one ~5 ms; `%` / match highlighting unchanged.
+  - obsidian.nvim: its per-note "is blink configured for LSP completion?" check is disabled (it can never
+    warn with our blink sources), so blink.cmp + sources load on InsertEnter again instead of on the
+    first note (~85 ms).
+  - rainbow-delimiters is off in `markdown` buffers (its markdown query is empty; it only coloured
+    brackets inside fenced code blocks, but parsed every injected block on open). Quarto keeps it.
+  - Left as is: German spell dictionary (~120 ms, first text buffer), nvim-treesitter's latex highlight
+    query (~500 ms, once per session, only for notes with `$math$`).
+
 - **Completion: nothing preselected** (user request; = old AstroNvim default): blink
   `completion.list.selection = { preselect = false, auto_insert = true }`. `<CR>` inserts a newline unless an
   item was picked with `<Down>`/`<C-j>`/`<Tab>` (LazyVim preselects the first item, so `<CR>` accepted it).

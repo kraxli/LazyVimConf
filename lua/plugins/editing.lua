@@ -11,8 +11,12 @@ return {
     event = "LazyFile",
     main = "rainbow-delimiters.setup",
     opts = {
+      -- not in markdown notes: the markdown query is empty (only fenced code blocks would be coloured),
+      -- but attaching parses every injected block and compiles a query per injected language on open.
+      -- quarto (code-centric) keeps it.
       condition = function(bufnr)
-        return vim.api.nvim_buf_is_valid(bufnr) and vim.bo[bufnr].buflisted and vim.bo[bufnr].filetype ~= "bigfile"
+        local ft = vim.api.nvim_buf_is_valid(bufnr) and vim.bo[bufnr].filetype
+        return ft and vim.bo[bufnr].buflisted and ft ~= "bigfile" and ft ~= "markdown"
       end,
     },
     -- stylua: ignore

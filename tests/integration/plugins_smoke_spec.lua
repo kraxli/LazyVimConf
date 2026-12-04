@@ -144,4 +144,21 @@ describe("plugin smoke", function()
     eq(0xffd700, fg "GitSignsChangeNr") -- survives a colorscheme reload
   end)
   it("removed plugins stay removed", function() eq(false, LazyVim.has "lua-json5") end)
+  it("markdown: fast matchup query, % on ** and `, no rainbow-delimiters", function()
+    T.load "vim-matchup"
+    T.load "rainbow-delimiters.nvim"
+    local files = vim.treesitter.query.get_files("markdown_inline", "matchup")
+    eq({ vim.fn.stdpath "config" .. "/queries/markdown_inline/matchup.scm" }, files)
+    local t = vim.uv.hrtime()
+    ok(vim.treesitter.query.get("markdown_inline", "matchup"), "query")
+    local ms = (vim.uv.hrtime() - t) / 1e6
+    ok(ms < 100, ("matchup query compiled in %.0f ms"):format(ms))
+    T.file("m.md", { "a **bold** and `code` b" })
+    for from, to in pairs { [2] = 9, [15] = 20 } do -- 0-based columns (** jumps to the last *)
+      vim.api.nvim_win_set_cursor(0, { 1, from })
+      vim.cmd "normal %"
+      eq(to, vim.api.nvim_win_get_cursor(0)[2])
+    end
+    eq(false, require("rainbow-delimiters").is_enabled(0))
+  end)
 end)

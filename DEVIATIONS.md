@@ -292,8 +292,9 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
 - **Thinner, instant indent-scope line:** mini.indentscope `symbol = "▏"` (LazyVim uses `"│"`) and
   `draw = { delay = 0, animation = none }` (default: 100 ms delay + growing animation) — user requests.
   No indent-scope line in `org` and `markdown` buffers (`vim.b.miniindentscope_disable`) — user request.
-- **`<leader>fw` restored:** AstroNvim's "Find words" (`Snacks.picker.grep()`, grep in cwd). LazyVim's
-  `<leader>/` / `<leader>sg` (grep in project root) stay.
+- **`<leader>fw` / `<leader>fW` "Find words"** (AstroNvim key, user request): `fw` = `<leader>sg` (grep in
+  the root dir), `fW` = `<leader>sG` (grep in cwd). Old AstroNvim `fw` grepped in cwd. LazyVim's `<leader>/`,
+  `<leader>sg`, `<leader>sG` stay.
 
 - **which-key popup cursor** (user request): the popup gets a highlighted entry. `<Down>`/`<C-j>` and
   `<Up>`/`<C-k>` move it (wrapping; the popup scrolls one line ahead of the selection, so it never disappears under the footer), `<CR>` / `<Right>` / `<C-l>` run the

@@ -106,7 +106,7 @@ ui.{mini-indentscope, treesitter-context}, util.rest.
 | `c`, `d`, `s`, `u`, `w`, `x` | LazyVim (code, debug, search + grug variants `sr/se/sf/sx/sS`, UI toggles, windows, lists) |
 | `D` | codediff |
 | `e` / `E` | neo-tree / toggle focus |
-| `f` | find (LazyVim + `fw` grep in cwd, `fc` commands / `fC` config files, `fk` keymaps, `fj` jumps, `fs` spelling, `fo` smart, `ft` terminals, `fn` notifications, …) |
+| `f` | find (LazyVim + `fw`/`fW` grep root/cwd (= `sg`/`sG`), `fc` commands / `fC` config files, `fk` keymaps, `fj` jumps, `fs` spelling, `fo` smart, `ft` terminals, `fn` notifications, …) |
 | `g` | git (see above) |
 | `i` | snacks image hover |
 | `l` | LSP (AstroNvim layout; texlab `lB`/`lF`); Lazy is `<leader>pl` |

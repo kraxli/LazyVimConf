@@ -94,7 +94,9 @@ return {
       -- find
       { "<leader>fn", function() Snacks.picker.notifications() end, desc = "Notification History" },
       { "<leader>fj", function() Snacks.picker.jumps() end, desc = "Jump list" },
-      { "<leader>fw", function() Snacks.picker.grep() end, desc = "Find words" }, -- AstroNvim default (grep in cwd)
+      -- user request: fw = <leader>sg (grep in root dir), fW = <leader>sG (grep in cwd)
+      { "<leader>fw", LazyVim.pick("live_grep"), desc = "Find words (Root Dir)" },
+      { "<leader>fW", LazyVim.pick("live_grep", { root = false }), desc = "Find words (cwd)" },
       -- user request: fc = commands (LazyVim: config files, moved to fC), fk = keymaps (also on sC / sk)
       { "<leader>fc", function() Snacks.picker.commands() end, desc = "Find commands" },
       { "<leader>fC", LazyVim.pick.config_files(), desc = "Find config file" },

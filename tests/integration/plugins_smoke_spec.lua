@@ -145,6 +145,21 @@ describe("plugin smoke", function()
     eq(0xffd700, fg "GitSignsChangeNr") -- survives a colorscheme reload
   end)
   it("removed plugins stay removed", function() eq(false, LazyVim.has "lua-json5") end)
+  it("own snippets: markdown code blocks + quarto/r/vue files, all bodies parse", function()
+    T.load "mini.snippets"
+    local MS = require "mini.snippets"
+    T.file("s.md", { "# t", "" })
+    local prefixes = {}
+    for _, sn in ipairs(MS.default_prepare(MS.config.snippets)) do
+      ok(pcall(MS.parse, sn.body), "parse " .. sn.prefix)
+      prefixes[sn.prefix] = true
+    end
+    for _, p in ipairs { "codeblock-python", "codeblock-R", "qpython", "link", "linkk" } do ok(prefixes[p], p) end
+    for _, f in ipairs { "markdown", "quarto", "r", "vue", "org" } do
+      local path = vim.fn.stdpath "config" .. "/snippets/" .. f .. ".json"
+      ok(pcall(vim.json.decode, table.concat(vim.fn.readfile(path), "\n")), path)
+    end
+  end)
   it("markdown: fast matchup query, % on ** and `, no rainbow-delimiters", function()
     T.load "vim-matchup"
     T.load "rainbow-delimiters.nvim"

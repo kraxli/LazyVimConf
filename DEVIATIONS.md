@@ -370,6 +370,13 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   File-based companion: `snippets/markdown.json` / `snippets/org.json` (VS Code format, loaded by
   mini.snippets `from_lang`) with a `link` snippet in the completion menu (URL = clipboard, unchecked).
 
+- **Own snippets ported** (user request): `snippets/markdown.json` (65 + the `link` snippet), `quarto.json`
+  (60), `r.json` (`R-imports`), `vue.json` (`setup`), copied unchanged from the AstroNvim repo's branch
+  `v6k` (they are no longer on its `main`). Fenced code blocks (`codeblock-python`, `-R`, `-lua`, `-sh`,
+  `-matlab`, `-mermaid`), quarto chunks (`qpython`, `qR`, `qlua`, `qjulia`, `qmermaid`), reveal.js slide
+  helpers, cross-refs etc. Quarto buffers resolve to the markdown parser, so they get `markdown.json`.
+  The old `package.json` (VS Code language map) is not needed: mini.snippets loads `snippets/<lang>.json`.
+
 ## 6. Code organisation (no behaviour change)
 
 - **Vimscript functions translated to Lua** (user request, 2026-11-30): `Header_promote`, `Header_demote`,

@@ -10,7 +10,7 @@ Legend:
 - **Changed**: different behaviour.
 - **Dropped**: not carried over.
 - **Fixed**: an old bug that was not replicated.
-- **LazyVim override**: a LazyVim default removed or changed in favour of the old behaviour.
+- [x] **LazyVim override**: a LazyVim default removed or changed in favour of the old behaviour.
 
 ## 1. Keymap conflicts resolved
 
@@ -175,6 +175,9 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   of noice icons; `"popup"` = LazyVim's centred popup. Messages/notifications stay with noice either way.
   `cmdheight = 0` like AstroNvim (LazyVim: 1): no reserved empty row under the statusline; the command line
   covers the statusline row only while typing (classic) or stays in the popup.
+- Command-line `<Right>` (fix, user report; same in `~/.config/nvim-astro-cl`): inside the line it moves the
+  cursor (closing the completion menu). Only at the end of the line does it complete (accept the ghost text,
+  else open the menu / insert the next item). The old mapping never fell back to moving the cursor.
 - Notifications: snacks notifier with LazyVim defaults (old: 1 s timeout, bottom-up).
 - LSP signature help: LazyVim/noice default (old: blink signature window always on).
 
@@ -196,8 +199,10 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
 - **One checkbox toggle** (user request, 2026-12-01; same change as in `nvim-astro-claude`):
   `utils.toggle_checkbox` replaces `handle_checkbox_line/_bullets/_range` and telekasten's `toggle_todo`
   (removed from `kraxli/notes.lua`). Bullets `-` `*` `+` and numbered items (`1.` `2)`):
-  `- x` → `- [ ] x` → `- [x] x` → `- x`; partial states (`[.]` `[o]` `[O]` `[/]` `[>]` …) → `[x]`; lines that
-  are no list item are left alone (toggle_todo used to turn any text into `- [ ] text`); the cursor stays on
+  `x` → `- x` → `- [ ] x` → `- [x] x` → `x` (user request, 2026-12-09: the plain list item and "no list" are
+  part of the cycle; a done item loses bullet and checkbox, indentation is kept; same in
+  `~/.config/nvim-astro-cl`); partial states (`[.]` `[o]` `[O]` `[/]` `[>]` …) → `[x]`; markdown headings are
+  left alone, blank lines too in visual/range toggles (a single empty line gets `- `); the cursor stays on
   the same text. Keys: `<leader>zt` (n, x = selected lines) and `<C-Space>` (n, x), the latter now
   buffer-local in list filetypes (it was obsidian's global key; elsewhere `<C-Space>` stays flash's
   treesitter selection); obsidian panel "toggle todo" uses it too. The checkbox picker
@@ -302,6 +307,9 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   level. which-key's own keys (`<C-d>`/`<C-u>`, `<BS>`, pressing an entry's key) still work. A real mapping
   on one of these keys wins, except that `<CR>` runs the selection once one exists (`<leader><CR>` is your
   template jump). If the popup is laid out in several columns the arrows fall back to scrolling.
+  In visual / select mode the plain arrows are not intercepted (the popup opens right after `v`, and
+  `<Left>` = "back" swallowed the key, so the cursor could not move left); use `<C-j>`/`<C-k>`/`<C-l>`/`<C-h>`
+  there (fix, user report; = `~/.config/nvim-astro-cl`).
   Implemented in `lua/kraxli/whichkey.lua` (wraps which-key's key dispatcher and redraw).
 - **which-key group labels fixed:** `<leader>o` "orgmode" (the overseer extra still labelled it "overseer"),
   `<leader>q` "quarto / quit" (LazyVim: "quit/session"), `<leader>m` "overseer", `<leader>R` "refactor / rest".

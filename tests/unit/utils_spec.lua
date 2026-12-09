@@ -25,7 +25,7 @@ describe("utils", function()
 
   describe("checkboxes", function()
     for _, b in ipairs { "-", "*", "+", "1.", "2)" } do
-      it("cycles plain -> [ ] -> [x] -> plain for '" .. b .. "'", function()
+      it("cycles item -> [ ] -> [x] -> no list for '" .. b .. "'", function()
         T.scratch { "  " .. b .. " item" }
         local text = #("  " .. b .. " ") -- column of "item"
         vim.api.nvim_win_set_cursor(0, { 1, text + 2 })
@@ -35,8 +35,8 @@ describe("utils", function()
         U.toggle_checkbox()
         eq("  " .. b .. " [x] item", vim.fn.getline ".")
         U.toggle_checkbox()
-        eq("  " .. b .. " item", vim.fn.getline ".")
-        eq(text + 2, vim.api.nvim_win_get_cursor(0)[2])
+        eq("  item", vim.fn.getline ".")
+        eq(4, vim.api.nvim_win_get_cursor(0)[2], "cursor stays on the same text")
       end)
     end
 
@@ -46,10 +46,33 @@ describe("utils", function()
       eq("- [ ] ", vim.fn.getline ".")
     end)
 
-    it("partial states ([.] [o] [O] [/] …) -> [x]; non-list lines unchanged", function()
-      T.scratch { "- [.] a", "- [O] b", "- [/] c", "plain text", "# header" }
+    it("partial states ([.] [o] [O] [/] …) -> [x]; headings unchanged", function()
+      T.scratch { "- [.] a", "- [O] b", "- [/] c", "# header", "## sub" }
       for l = 1, 5 do U.toggle_checkbox(l) end
-      eq({ "- [x] a", "- [x] b", "- [x] c", "plain text", "# header" }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+      eq({ "- [x] a", "- [x] b", "- [x] c", "# header", "## sub" }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+    end)
+
+    it("full cycle: plain -> list -> [ ] -> [x] -> plain (indent and cursor kept)", function()
+      T.scratch { "  some text" }
+      vim.api.nvim_win_set_cursor(0, { 1, 7 }) -- on "text"
+      local states = { "  - some text", "  - [ ] some text", "  - [x] some text", "  some text" }
+      local cols = { 9, 13, 13, 7 }
+      for i, want in ipairs(states) do
+        U.toggle_checkbox()
+        eq(want, vim.fn.getline ".")
+        eq(cols[i], vim.api.nvim_win_get_cursor(0)[2], "cursor on 'text' after step " .. i)
+      end
+      U.toggle_checkbox(nil, 2) -- count: two steps
+      eq("  - [ ] some text", vim.fn.getline ".")
+    end)
+
+    it("empty line gets a bullet; blank lines in ranges are skipped", function()
+      T.scratch { "" }
+      U.toggle_checkbox()
+      eq("- ", vim.fn.getline ".")
+      T.scratch { "a", "", "b" }
+      U.toggle_checkbox_range(1, 3)
+      eq({ "- a", "", "- b" }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
     end)
 
     it("toggle_checkbox_range / toggle_checkbox_visual", function()

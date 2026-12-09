@@ -70,6 +70,19 @@ describe("which-key popup cursor", function()
     end)
   end)
 
+  it("visual / select mode: plain arrows move the text cursor, <C-h>/<C-j> still navigate", function()
+    W.items = items
+    with_popup(popup, function()
+      for _, m in ipairs { "x", "s" } do
+        local st = state "<Space>f"
+        st.mode = { mode = m }
+        for _, k in ipairs { "<Left>", "<Right>", "<Up>", "<Down>" } do eq({ nil, k }, { W.handle(k, st, keys) }) end
+        eq({ nil, "<BS>" }, { W.handle("<C-H>", st, keys) })
+        eq({ "move", nil }, { W.handle("<C-J>", st, keys) })
+      end
+    end)
+  end)
+
   it("real mappings win, except the run keys while something is selected", function()
     W.items = items
     with_popup(popup, function()

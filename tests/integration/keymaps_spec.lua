@@ -157,6 +157,11 @@ describe("buffer-local keymaps", function()
     vim.wait(1000, function() return vim.fn.maparg("<leader>os", "n", false, true).buffer == 1 end)
     has_desc("<leader>ot", "Set tags")
     has_desc("cit", "Next TODO")
+    -- user request: <leader>ob = next TODO state, babel moved to <leader>oB…
+    has_desc("<leader>ob", "Next TODO")
+    has_desc("<leader>oBe", "Execute src block")
+    has_desc("<leader>oBt", "Tangle")
+    eq(true, vim.tbl_isempty(m("<leader>obe", "n", buf)))
     has_desc("<CR>", "Open link")
     has_desc("<leader>oo", "gtd%-actions") -- global, not shadowed
     eq(true, vim.tbl_isempty(m("<leader>oO", "n", buf)))

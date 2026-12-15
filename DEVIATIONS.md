@@ -372,6 +372,24 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
 - **org.nvim `<leader>oC` toggles the column view** (user request; org.nvim's `column_view` key only opens /
   redraws it, `q` closes): closes an open overlay or table column view, else opens one.
 
+- **org.nvim closing timestamp** (user request, 2026-12-15; same in `~/.config/nvim-astro-cl`): `log_done = "time"`
+  adds `CLOSED: [date time]` when an entry becomes DONE (removed again when it goes back to TODO). This is
+  nvim-orgmode's `org_log_done = "time"` under org.nvim's name. The requested keywords `TODO | DONE` are
+  org.nvim's default `todo_keywords`, so they are not set.
+
+- **org.nvim `<leader>ob` = next TODO state, babel on `<leader>oB…`** (user request, 2026-12-15; same in
+  `~/.config/nvim-astro-cl`, where `<leader>ot` stays as well): all of org.nvim's babel keys move from
+  `<leader>ob…` to `<leader>oB…` (`oBe` execute, `oBt` tangle, …; taken from org.nvim's defaults, so new
+  babel keys move along), and `<leader>ob` cycles TODO → DONE → none like `cit`. org.nvim's hardcoded
+  which-key group "babel" on `<leader>ob` is moved to `<leader>oB` (wrapped `org.mappings.register_which_key`).
+
+- **org.nvim `:CREATED:` on new headings** (user request, 2026-12-15; same in `~/.config/nvim-astro-cl`):
+  every heading org.nvim inserts (`M-RET`, `<C-CR>`, `<C-S-CR>`, subheadings, …; its `User OrgInsertHeading`
+  event = Emacs `org-insert-heading-hook`) gets a `:PROPERTIES:` drawer with `:CREATED: [date time]`. org.nvim
+  puts a heading inserted at the end of a headline directly below it, i.e. above that headline's planning
+  line / drawer; the hook moves that metadata back above the new heading first. The capture template `t`
+  also writes the drawer (`:CREATED: %U`). Headings typed by hand (`* …`) get none.
+
 - **Web-link snippet in markdown / org** (user request; new): typing `))` at the start of a word inserts
   `[text](url)` / `[[url][text]]` as a snippet (text first, then URL); visual `<leader>zL` turns the
   selection into a link. A URL in the clipboard is filled in. No insert mapping (an `InsertCharPre`

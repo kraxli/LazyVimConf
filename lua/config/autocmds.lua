@@ -117,3 +117,6 @@ autocmd("CmdwinEnter", {
     vim.keymap.set("i", "<C-v>", '<C-r><C-o>"', { buffer = ev.buf, desc = "Paste" })
   end,
 })
+
+-- done list items (`- [x] …`) italic and faded in markdown / text / org (decoration provider; user request)
+require("kraxli.done_items").setup()

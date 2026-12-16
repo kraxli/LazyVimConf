@@ -47,6 +47,7 @@ lua/kraxli/                ported helpers (namespaced to avoid module clashes)
   term.lua                 terminal helpers on Snacks.terminal (open/toggle/send/pick)
   notes.lua                telekasten behaviour on obsidian.nvim (weekly notes, links, calendar, panel)
   grug.lua                 shared grug-far opener
+  done_items.lua           done list items (`- [x] …`) italic + faded in markdown/text/org (decoration provider)
   whichkey.lua             cursor for the which-key popup (<Down>/<C-j>/<Up>/<C-k> move, <CR>/<C-l> run, <Left>/<C-h> back)
   os.lua                   OS checks
   icons.lua                AstroNvim's icon set (data; used by plugins/icons, blink, neo-tree, trouble, options)

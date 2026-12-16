@@ -383,12 +383,27 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   babel keys move along), and `<leader>ob` cycles TODO → DONE → none like `cit`. org.nvim's hardcoded
   which-key group "babel" on `<leader>ob` is moved to `<leader>oB` (wrapped `org.mappings.register_which_key`).
 
-- **org.nvim `:CREATED:` on new headings** (user request, 2026-12-15; same in `~/.config/nvim-astro-cl`):
-  every heading org.nvim inserts (`M-RET`, `<C-CR>`, `<C-S-CR>`, subheadings, …; its `User OrgInsertHeading`
-  event = Emacs `org-insert-heading-hook`) gets a `:PROPERTIES:` drawer with `:CREATED: [date time]`. org.nvim
-  puts a heading inserted at the end of a headline directly below it, i.e. above that headline's planning
-  line / drawer; the hook moves that metadata back above the new heading first. The capture template `t`
-  also writes the drawer (`:CREATED: %U`). Headings typed by hand (`* …`) get none.
+- **org.nvim new headings: `SCHEDULED:` + `CREATED:` lines, indented** (user request, 2026-12-15/16; same
+  in `~/.config/nvim-astro-cl`): `new_entry = { created = true, scheduled = true, properties = false }` at the
+  top of the org spec file, for every heading org.nvim inserts (`M-RET`, `<C-CR>`, `<C-S-CR>`, subheadings, …;
+  its `User OrgInsertHeading` event = Emacs `org-insert-heading-hook`) and for the capture template `t`.
+  `scheduled` adds `SCHEDULED: <today>`, `created` adds `CREATED: [now]`: with `properties = false` (default)
+  as a standalone line below the planning line (org reads it as text), with `true` as a property in a
+  `:PROPERTIES:` … `:END:` drawer.
+  `adapt_indentation = true` (org-adapt-indentation t): planning lines, drawers and body are indented under
+  the heading text (`** x` → 3 spaces); the capture template carries the level-1 indent (2 spaces) itself
+  (capture keeps template lines as written). Capture template `t` = `* TODO %?` + those lines (AstroNvim:
+  `SCHEDULED: %t` only). Always: org.nvim puts a heading inserted at the end of a headline directly below it,
+  i.e. above that headline's planning / `CREATED:` line / drawer; the hook moves that metadata back above, so
+  a new heading always starts after the previous entry's metadata (body text after it then belongs to the new
+  heading, as in Emacs; `<C-CR>` inserts after the whole subtree). Headings typed by hand are not touched.
+
+- **Done list items italic and faded** (user request, 2026-12-16; same in `~/.config/nvim-astro-cl`, set up in
+  its `init.lua`): in markdown, text and org buffers the text after a checked box (`- [x] …`, `1. [X] …`, nested
+  too) is drawn with `KraxliDoneItem` = italic, fg 60 % Normal fg / 40 % Normal bg (light background: 75 %, a
+  bit darker; recomputed on `ColorScheme` / `background` change). `lua/kraxli/done_items.lua`, a plugin-free decoration provider (visible lines only, priority
+  250 over treesitter / org.nvim); the checkbox keeps its colour, bold / links keep their other attributes.
+  Settings in the module: `filetypes`, `fg_share`, `fg_share_light`.
 
 - **Web-link snippet in markdown / org** (user request; new): typing `))` at the start of a word inserts
   `[text](url)` / `[[url][text]]` as a snippet (text first, then URL); visual `<leader>zL` turns the

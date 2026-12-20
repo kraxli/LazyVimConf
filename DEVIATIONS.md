@@ -160,7 +160,7 @@ These were in the reference repo but never ran: disabled (`enabled = false` / an
 that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the un-imported
 `community.lua`. They are not ported, together with their keymaps, autocmds, commands and completion sources:
 
-- **Disabled:** vim-slime + vim-slime-cells, codecompanion.nvim, neorg, vim-wakatime, neo-img,
+- **Disabled:** vim-slime + vim-slime-cells, neorg, vim-wakatime, neo-img,
   none-ls, mason-null-ls, LuaSnip, org-bullets.nvim, nvim-metals.
 - **Not loaded:** avante (`avanteX.lua_`, including the blink `avante_*` sources and `Avante` filetype
   entries), codeium, copilot-chat, minuet, nvim-orgmode (`orgmode-nvimX.luaX`), astrocommunity
@@ -415,6 +415,19 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   which on quarto buffers can be `r_language_server`, which never answers there). An open outline switches when the
   language changed, else the key closes it. Quarto filter = LazyVim's default kinds + `Variable`, `Constant`,
   `String` (= the headers). Only on the key press: nothing runs at file open.
+
+- **sidekick scrollback: 20000 lines** (user request, 2026-12-20; same in `~/.config/nvim-astro-cl`): the CLIs
+  run in tmux (`cli.mux.enabled`); `<Esc><Esc>` / the mouse wheel open a scrollback buffer with the last
+  `cli.mux.dump` lines of the tmux pane, now 20000 instead of 2000. tmux keeps only its `history-limit`
+  (default 2000, no `~/.tmux.conf`), so for more than 2000 lines tmux's limit has to be raised as well.
+
+- **codecompanion.nvim next to sidekick** (user request, 2026-12-20; new, it was disabled in AstroNvim):
+  `lua/plugins/codecompanion.lua`. sidekick = CLI agents in a terminal (`<leader>a…`, `<C-.>`), codecompanion =
+  chat in a buffer and inline edits (`<leader>C…`, `<C-,>`), same second letter = same action: `<CR>` toggle,
+  `s` select adapter/model (new chat), `t`/`v` add line/selection, `f` add file, `p` action palette, `d` close;
+  only codecompanion: `i` inline edit, `n` new chat, `:` write a command. In the chat `q` hides (default: stop)
+  and `<C-c>` stops (default: close; unmapped in insert mode, so it leaves insert mode). Adapter = the plugin's
+  default (copilot). Completion stays with copilot.lua + blink.
 
 - **Web-link snippet in markdown / org** (user request; new): typing `))` at the start of a word inserts
   `[text](url)` / `[[url][text]]` as a snippet (text first, then URL); visual `<leader>zL` turns the

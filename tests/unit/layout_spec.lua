@@ -18,7 +18,7 @@ describe("layout", function()
     eq({}, offenders)
   end)
   it("no plugin from the not-ported list is configured", function()
-    local banned = { "vim%-slime", "neorg", "avante", "codecompanion", "LivePreview", "wakatime", "neo%-img", "codeium", "minuet", "nvim%-orgmode/orgmode", "none%-ls", "LuaSnip\"" }
+    local banned = { "vim%-slime", "neorg", "avante", "LivePreview", "wakatime", "neo%-img", "codeium", "minuet", "nvim%-orgmode/orgmode", "none%-ls", "LuaSnip\"" }
     local offenders = {}
     for _, f in ipairs(vim.fn.globpath(root, "lua/plugins/*.lua", false, true)) do
       for i, l in ipairs(vim.fn.readfile(f)) do

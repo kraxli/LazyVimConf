@@ -58,7 +58,7 @@ tests/                     run.sh, harness.lua, unit/*_spec.lua (-u NONE), integ
 Plugin files: `snacks` (picker extras, terminals, spelling, image hover, `q`-close + lazygit-Esc autocmds,
 which-key groups), `bufferline`, `persistence`, `smart-splits` (+ kitty backend), `flash`, `gitsigns`,
 `trouble`, `colorscheme` (catppuccin-macchiato), `icons` (LazyVim icons = AstroNvim's), `mini` (surround/move/snippets/icons/indentscope/ai),
-`noice`, `oil`, `neo-tree`, `grug-far`, `sidekick`, `blink` (blink + copilot.lua + sources), `iron`, `r`,
+`noice`, `oil`, `neo-tree`, `grug-far`, `sidekick`, `codecompanion`, `blink` (blink + copilot.lua + sources), `iron`, `r`,
 `quarto`, `uv`, `venv-selector` (disabled), `dap`, `lsp` (lspconfig + mason), `conform`, `lint`,
 `treesitter`, `sql`, `rest` (kulala group label), `neotest`, `refactoring`, `overseer`, `outline` (quarto-aware `<leader>cs`/`lS`), `org`, `obsidian`, `writing` (abolish,
 markdown-preview, img-clip, bullets, table-mode), `prose-mode`, `git` (neogit + codediff), `quickfix`
@@ -103,6 +103,7 @@ ui.{mini-indentscope, treesitter-context}, util.rest.
 |---|---|
 | `a` | AI / sidekick (`aa` Antigravity, `aC` Claude, `ac` Copilot CLI, `a<CR>` toggle, …) |
 | `A` | neogen annotate |
+| `C` | codecompanion, mirrors `a` (`C<CR>` toggle, `Ct`/`Cv`/`Cf` add, `Ci` inline edit, …); `<C-,>` toggle (sidekick: `<C-.>`) |
 | `b` | buffers (`br`/`bl` move, `bR`/`bL` close right/left, `bs`/`bS` scratch, `b.`/`bf` picker) |
 | `c`, `d`, `s`, `u`, `w`, `x` | LazyVim (code, debug, search + grug variants `sr/se/sf/sx/sS`, UI toggles, windows, lists) |
 | `D` | codediff |

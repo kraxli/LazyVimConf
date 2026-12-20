@@ -51,7 +51,6 @@ return {
     },
     -- stylua: ignore
     keys = {
-      { "<tab>", false, mode = "n" }, -- <Tab> = NES-or-Oil (oil.lua)
       { "<c-.>", toggle_installed, mode = { "n", "t", "i", "x" }, desc = "Toggle AI CLI" },
       { "<leader>a", "", desc = "+ai", mode = { "n", "x" } },
       { "<leader>a<CR>", toggle_installed, desc = "Toggle AI CLI" },

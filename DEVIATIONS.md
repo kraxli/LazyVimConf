@@ -39,7 +39,9 @@ Legend:
 | `<leader>E` | toggle focus neo-tree ↔ previous window | neo-tree (cwd) | toggle focus (old); cwd explorer on `<leader>fE` | LazyVim override |
 | `<leader>aa` | toggle Antigravity | toggle sidekick CLI | Antigravity (old); toggle CLI on `<leader>a<CR>` / `<leader>aA` (old) | LazyVim override |
 | `<C-.>` | toggle CLI (x, t, i) | focus CLI (n, t, i, x) | **toggle** CLI in n, t, i, x | Changed (normal mode added) |
-| `<Tab>` (normal) | NES jump/apply, else `:Oil` | NES jump/apply, else `<Tab>` | NES, else `:Oil` (old) | LazyVim override |
+| `<Tab>` (normal) | NES jump/apply, else `:Oil` | NES jump/apply, else `<Tab>` | LazyVim default (NES, else `<Tab>`); **no Oil** (user request) | LazyVim default |
+| `<C-Tab>` (normal) | — | — | toggle Oil (in oil buffers `<C-Tab>` closes; `<Tab>` there is no longer close) | Added (user request) |
+| `<BS>` (normal) | — (native: left) | — | toggle Oil (same as `<C-Tab>`, for terminals that do not send `<C-Tab>`) | Added (user request) |
 | `<C-s>` (i, n, x, s) | not mapped (native signature help kept on purpose) | save | **unmapped** again | LazyVim override |
 | `<A-j>` / `<A-k>` (insert) | not mapped (blink copilot keys fall back to nothing) | move line | **unmapped in insert**; normal/visual line-move kept | LazyVim override |
 | `s` / `S` (n, x, o) | free (vim-sandwich `sa`/`sd`/`sr` prefix) | flash jump / flash treesitter | `s*` = surround (mini.surround: `sa`, `sd`, `sr`, `sf`, `sF`, `sh`, `sn`); flash jump → `gs`, flash treesitter → `gS` | Moved |

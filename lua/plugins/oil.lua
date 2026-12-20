@@ -1,19 +1,17 @@
 -- oil.nvim: file browser/editor (ported from the old oil.lua)
 
+-- <C-Tab> / <BS>: open oil, or close it when already in an oil buffer
+local function toggle_oil()
+  if vim.bo.filetype == "oil" then require("oil").close() else vim.cmd.Oil() end
+end
+
 return {
   "stevearc/oil.nvim",
   cmd = "Oil",
   -- stylua: ignore
   keys = {
-    {
-      "<Tab>",
-      function()
-        local sidekick_avail, sidekick = pcall(require, "sidekick")
-        if sidekick_avail and sidekick.nes_jump_or_apply() then return end
-        vim.cmd.Oil()
-      end,
-      desc = "Oil Filebrowser",
-    },
+    { "<C-Tab>", function() toggle_oil() end, desc = "Toggle Oil Filebrowser" },
+    { "<BS>", function() toggle_oil() end, desc = "Toggle Oil Filebrowser" },
   },
   init = function()
     -- start oil on startup lazily if necessary
@@ -128,7 +126,7 @@ return {
           callback = function() require("oil").set_columns(#require("oil.config").columns == 1 and detailed or simple) end,
         },
         R = "actions.refresh",
-        ["<Tab>"] = "actions.close",
+        ["<C-Tab>"] = "actions.close",
         S = {
           desc = "Search/Replace in directory",
           callback = function() require("kraxli.grug").open { prefills = { paths = require("oil").get_current_dir() } } end,

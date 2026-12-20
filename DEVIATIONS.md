@@ -39,9 +39,10 @@ Legend:
 | `<leader>E` | toggle focus neo-tree ↔ previous window | neo-tree (cwd) | toggle focus (old); cwd explorer on `<leader>fE` | LazyVim override |
 | `<leader>aa` | toggle Antigravity | toggle sidekick CLI | Antigravity (old); toggle CLI on `<leader>a<CR>` / `<leader>aA` (old) | LazyVim override |
 | `<C-.>` | toggle CLI (x, t, i) | focus CLI (n, t, i, x) | **toggle** CLI in n, t, i, x | Changed (normal mode added) |
-| `<Tab>` (normal) | NES jump/apply, else `:Oil` | NES jump/apply, else `<Tab>` | LazyVim default (NES, else `<Tab>`); **no Oil** (user request) | LazyVim default |
-| `<C-Tab>` (normal) | — | — | toggle Oil (in oil buffers `<C-Tab>` closes; `<Tab>` there is no longer close) | Added (user request) |
-| `<BS>` (normal) | — (native: left) | — | toggle Oil (same as `<C-Tab>`, for terminals that do not send `<C-Tab>`) | Added (user request) |
+| `<Tab>` (normal + insert) | NES jump/apply, else `:Oil` | NES jump/apply, else `<Tab>` | **no NES** while `vim.g.kraxli_tab_nes = false` (options.lua, default; NES via `<leader>ae`); `true` = LazyVim default; **no Oil** (user request) | Changed (option) |
+| `<M-BS>` (normal) | — | — | toggle Oil (was `<C-Tab>`, which the terminal does not send; in oil buffers `<C-Tab>` still = close, `<Tab>` is no longer close) | Added (user request) |
+| `<leader>O` (normal) | — | — | toggle Oil (same as `<M-BS>`) | Added (user request) |
+| `<BS>` / `<S-BS>` (normal) | `<M-BS>` = previous position (`<C-o>`) | — (native `<BS>`: left) | `<BS>` = previous position (`<C-o>`), `<S-BS>` = next position (`<C-i>`); `<M-BS>` dropped in normal mode (as `<Esc><BS>` it still jumps back); insert `<M-BS>` = delete previous word (`<C-w>`, like bash/zsh) (user request) | Changed |
 | `<C-s>` (i, n, x, s) | not mapped (native signature help kept on purpose) | save | **unmapped** again | LazyVim override |
 | `<A-j>` / `<A-k>` (insert) | not mapped (blink copilot keys fall back to nothing) | move line | **unmapped in insert**; normal/visual line-move kept | LazyVim override |
 | `s` / `S` (n, x, o) | free (vim-sandwich `sa`/`sd`/`sr` prefix) | flash jump / flash treesitter | `s*` = surround (mini.surround: `sa`, `sd`, `sr`, `sf`, `sF`, `sh`, `sn`); flash jump → `gs`, flash treesitter → `gS` | Moved |
@@ -422,6 +423,19 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   run in tmux (`cli.mux.enabled`); `<Esc><Esc>` / the mouse wheel open a scrollback buffer with the last
   `cli.mux.dump` lines of the tmux pane, now 20000 instead of 2000. tmux keeps only its `history-limit`
   (default 2000, no `~/.tmux.conf`), so for more than 2000 lines tmux's limit has to be raised as well.
+
+- **sidekick NES on** (user request, 2026-12-20; same in `~/.config/nvim-astro-cl`; AstroNvim had
+  `nes.enabled = false` and the Copilot LSP blocked via astrolsp `handlers = { copilot = false }`):
+  `nes.enabled = true`, so the Copilot LSP (`copilot-language-server`) runs next to copilot.lua, which keeps the
+  ghost text (copilot.lua's own `nes` stays off). sidekick loads on file open (`LazyFile` / `User AstroFile`)
+  instead of only on its keys, so NES sees edits from the start. `<leader>ae` = **Apply NES** (applies the
+  suggestion wherever it is); `<Tab>` does NES only with `vim.g.kraxli_tab_nes = true` (default `false`, user request); `<leader>uN` toggles NES (LazyVim).
+
+- **Insert inlay hints** (user request, 2026-12-20; same in `~/.config/nvim-astro-cl`, new in both):
+  `<leader>lt` inserts the inlay hints of the current line, `<leader>lT` those of the whole buffer (e.g.
+  basedpyright's `-> float`, `x: float`, `width=`), using the text edits the server sends with each hint
+  (`lua/kraxli/inlay_hints.lua`; asks the server afresh, so it also works while hints are hidden with `<leader>uh`).
+  Only in buffers whose LSP has inlay hints.
 
 - **codecompanion.nvim next to sidekick** (user request, 2026-12-20; new, it was disabled in AstroNvim):
   `lua/plugins/codecompanion.lua`. sidekick = CLI agents in a terminal (`<leader>a…`, `<C-.>`), codecompanion =

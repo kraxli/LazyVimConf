@@ -1,6 +1,6 @@
 -- oil.nvim: file browser/editor (ported from the old oil.lua)
 
--- <C-Tab> / <BS>: open oil, or close it when already in an oil buffer
+-- <leader>O / <M-BS>: open oil, or close it when already in an oil buffer
 local function toggle_oil()
   if vim.bo.filetype == "oil" then require("oil").close() else vim.cmd.Oil() end
 end
@@ -10,8 +10,8 @@ return {
   cmd = "Oil",
   -- stylua: ignore
   keys = {
-    { "<C-Tab>", function() toggle_oil() end, desc = "Toggle Oil Filebrowser" },
-    { "<BS>", function() toggle_oil() end, desc = "Toggle Oil Filebrowser" },
+    { "<leader>O", function() toggle_oil() end, desc = "Toggle Oil Filebrowser" },
+    { "<M-BS>", function() toggle_oil() end, desc = "Toggle Oil Filebrowser" },
   },
   init = function()
     -- start oil on startup lazily if necessary

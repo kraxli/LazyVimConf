@@ -32,7 +32,8 @@ return {
       },
       cli = {
         watch = true,
-        mux = { enabled = true },
+        -- dump: lines copied from tmux for scrollback (<Esc><Esc> / mouse wheel); default 2000 (user request)
+        mux = { enabled = false, dump = 20000 },
         win = {
           keys = {
             stopinsert = false,

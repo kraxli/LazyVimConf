@@ -96,7 +96,7 @@ Also: LazyVim's lang.r hook (`<Enter>` = send line & down, `x` `<Enter>` = send 
 |---|---|---|
 | AstroNvim / astrocore / astroui / astrolsp | LazyVim | |
 | heirline (statusline with clock, winbar breadcrumbs) | lualine (LazyVim; clock already in `lualine_z`) | no winbar breadcrumbs; oil winbar via oil's own `win_options.winbar` |
-| aerial.nvim (`filter_kind` list) | outline.nvim (`editor.outline`, `<leader>cs`) | the old aerial keys were AstroNvim defaults (`<leader>lS`), not ported |
+| aerial.nvim (`filter_kind` list) | outline.nvim (`editor.outline`, `<leader>cs`, `<leader>lS`) | `<leader>lS` (AstroNvim's aerial key) added again on user request (see "Quarto outline") |
 | vim-sandwich | mini.surround (`s*` mappings) | |
 | codesettings.nvim | neoconf.nvim (`lsp.neoconf`) | both read `.vscode/settings.json`; neoconf also reads `.neoconf.json` |
 | nvim-notify (timeout 0) | snacks notifier (timeout 1000, bottom-up) | the old nvim-notify was shadowed by snacks notifier anyway |
@@ -404,6 +404,17 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   bit darker; recomputed on `ColorScheme` / `background` change). `lua/kraxli/done_items.lua`, a plugin-free decoration provider (visible lines only, priority
   250 over treesitter / org.nvim); the checkbox keeps its colour, bold / links keep their other attributes.
   Settings in the module: `filetypes`, `fg_share`, `fg_share_light`.
+
+- **Quarto outline: headers in markdown, code symbols in code cells** (user request, 2026-12-19; same in
+  `~/.config/nvim-astro-cl` on aerial): `<leader>cs` and `<leader>lS` (AstroNvim's key, new here) toggle
+  outline.nvim through `lua/plugins/outline.lua`. In quarto buffers the only symbol provider is otter-ls, which
+  answers for the language at the cursor (nothing in markdown), so the outline showed headers or code at
+  random. Now the key press checks the language at the cursor (otter): markdown → outline.nvim's markdown
+  provider (quarto added to `providers.markdown.filetypes`; the LSP provider declines the buffer via
+  `vim.b.kraxli_outline_md`), code cell → LSP, always otter-ls (→ the cell's server; outline.nvim would take the first client with symbols,
+  which on quarto buffers can be `r_language_server`, which never answers there). An open outline switches when the
+  language changed, else the key closes it. Quarto filter = LazyVim's default kinds + `Variable`, `Constant`,
+  `String` (= the headers). Only on the key press: nothing runs at file open.
 
 - **Web-link snippet in markdown / org** (user request; new): typing `))` at the start of a word inserts
   `[text](url)` / `[[url][text]]` as a snippet (text first, then URL); visual `<leader>zL` turns the

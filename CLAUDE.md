@@ -60,7 +60,7 @@ which-key groups), `bufferline`, `persistence`, `smart-splits` (+ kitty backend)
 `trouble`, `colorscheme` (catppuccin-macchiato), `icons` (LazyVim icons = AstroNvim's), `mini` (surround/move/snippets/icons/indentscope/ai),
 `noice`, `oil`, `neo-tree`, `grug-far`, `sidekick`, `blink` (blink + copilot.lua + sources), `iron`, `r`,
 `quarto`, `uv`, `venv-selector` (disabled), `dap`, `lsp` (lspconfig + mason), `conform`, `lint`,
-`treesitter`, `sql`, `rest` (kulala group label), `neotest`, `refactoring`, `overseer`, `org`, `obsidian`, `writing` (abolish,
+`treesitter`, `sql`, `rest` (kulala group label), `neotest`, `refactoring`, `overseer`, `outline` (quarto-aware `<leader>cs`/`lS`), `org`, `obsidian`, `writing` (abolish,
 markdown-preview, img-clip, bullets, table-mode), `prose-mode`, `git` (neogit + codediff), `quickfix`
 (quicker), `neogen`, `editing` (easy-align, rainbow, matchup), `misc` (helpview, kitty-scrollback,
 package-info), `auto-save`.
@@ -110,7 +110,7 @@ ui.{mini-indentscope, treesitter-context}, util.rest.
 | `f` | find (LazyVim + `fw`/`fW` grep root/cwd (= `sg`/`sG`), `fc` commands / `fC` config files, `fk` keymaps, `fj` jumps, `fs` spelling, `fo` smart, `ft` terminals, `fn` notifications, …) |
 | `g` | git (see above) |
 | `i` | snacks image hover |
-| `l` | LSP (AstroNvim layout; texlab `lB`/`lF`); Lazy is `<leader>pl` |
+| `l` | LSP (AstroNvim layout; texlab `lB`/`lF`; `lS` outline = `<leader>cs`); Lazy is `<leader>pl` |
 | `m` | overseer |
 | `n` / `N` | new file / new tab |
 | `o` | org.nvim (+ global `oo` gtd file) |

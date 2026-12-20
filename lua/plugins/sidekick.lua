@@ -19,12 +19,31 @@ local function agy_tool()
   }
 end
 
+--- <leader>ae: apply the current next edit suggestion (wherever it is in the buffer)
+local function apply_nes()
+  if not require("sidekick.nes").apply() then vim.notify("No NES suggestion", vim.log.levels.INFO, { title = "Sidekick" }) end
+end
+
 return {
   {
+    -- vim.g.kraxli_tab_nes (options.lua) gates LazyVim's `ai_nes` cmp action = NES on <Tab> in normal and
+    -- insert mode; this runs after the ai.sidekick extra's opts, which defines the action
     "folke/sidekick.nvim",
+    opts = function()
+      local ai_nes = LazyVim.cmp.actions.ai_nes
+      if ai_nes then
+        LazyVim.cmp.actions.ai_nes = function()
+          if vim.g.kraxli_tab_nes then return ai_nes() end
+        end
+      end
+    end,
+  },
+  {
+    "folke/sidekick.nvim",
+    event = "LazyFile", -- NES listens for edits from the start (otherwise sidekick loads only on its keys)
     opts = {
       nes = {
-        enabled = false,
+        enabled = true, -- needs the Copilot LSP (LazyVim's ai.sidekick extra enables it when NES is on)
         debounce = 200,
         diff = { inline = "words", show = "always" },
         signs = true,
@@ -66,6 +85,7 @@ return {
       { "<leader>af", function() cli().send { msg = "{file}" } end, desc = "Send File to AI CLI" },
       { "<leader>av", function() cli().send { msg = "{selection}" } end, mode = "x", desc = "Send Selection to AI CLI" },
       { "<leader>ap", function() cli().prompt() end, mode = { "n", "x" }, desc = "Send Prompt to AI CLI" },
+      { "<leader>ae", function() apply_nes() end, desc = "Apply NES" },
       {
         "<leader>al",
         function()

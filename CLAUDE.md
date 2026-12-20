@@ -47,6 +47,7 @@ lua/kraxli/                ported helpers (namespaced to avoid module clashes)
   term.lua                 terminal helpers on Snacks.terminal (open/toggle/send/pick)
   notes.lua                telekasten behaviour on obsidian.nvim (weekly notes, links, calendar, panel)
   grug.lua                 shared grug-far opener
+  inlay_hints.lua          insert LSP inlay hints into the buffer (`<leader>lt` line / `lT` buffer)
   done_items.lua           done list items (`- [x] …`) italic + faded in markdown/text/org (decoration provider)
   whichkey.lua             cursor for the which-key popup (<Down>/<C-j>/<Up>/<C-k> move, <CR>/<C-l> run, <Left>/<C-h> back)
   os.lua                   OS checks
@@ -101,7 +102,7 @@ ui.{mini-indentscope, treesitter-context}, util.rest.
 
 | Prefix | Owner |
 |---|---|
-| `a` | AI / sidekick (`aa` Antigravity, `aC` Claude, `ac` Copilot CLI, `a<CR>` toggle, …) |
+| `a` | AI / sidekick (`aa` Antigravity, `aC` Claude, `ac` Copilot CLI, `a<CR>` toggle, `ae` apply NES, …) |
 | `A` | neogen annotate |
 | `C` | codecompanion, mirrors `a` (`C<CR>` toggle, `Ct`/`Cv`/`Cf` add, `Ci` inline edit, …); `<C-,>` toggle (sidekick: `<C-.>`) |
 | `b` | buffers (`br`/`bl` move, `bR`/`bL` close right/left, `bs`/`bS` scratch, `b.`/`bf` picker) |
@@ -111,7 +112,7 @@ ui.{mini-indentscope, treesitter-context}, util.rest.
 | `f` | find (LazyVim + `fw`/`fW` grep root/cwd (= `sg`/`sG`), `fc` commands / `fC` config files, `fk` keymaps, `fj` jumps, `fs` spelling, `fo` smart, `ft` terminals, `fn` notifications, …) |
 | `g` | git (see above) |
 | `i` | snacks image hover |
-| `l` | LSP (AstroNvim layout; texlab `lB`/`lF`; `lS` outline = `<leader>cs`); Lazy is `<leader>pl` |
+| `l` | LSP (AstroNvim layout; texlab `lB`/`lF`; `lS` outline = `<leader>cs`; `lt`/`lT` insert inlay hints); Lazy is `<leader>pl` |
 | `m` | overseer |
 | `n` / `N` | new file / new tab |
 | `o` | org.nvim (+ global `oo` gtd file) |

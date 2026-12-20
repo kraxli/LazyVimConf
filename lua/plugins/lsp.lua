@@ -22,6 +22,8 @@ return {
             { "<leader>lD", function() Snacks.picker.diagnostics() end, desc = "Diagnostics" },
             { "<leader>li", function() Snacks.picker.lsp_config() end, desc = "LSP info" },
             { "<leader>lh", vim.lsp.buf.signature_help, desc = "Signature help", has = "signatureHelp" },
+            { "<leader>lt", function() require("kraxli.inlay_hints").insert_line() end, desc = "Insert inlay hints (line)", has = "inlayHint" },
+            { "<leader>lT", function() require("kraxli.inlay_hints").insert_buffer() end, desc = "Insert inlay hints (buffer)", has = "inlayHint" },
           },
         },
         markdown_oxide = { enabled = false }, -- would double marksman; also keeps mason-lspconfig from auto-enabling it

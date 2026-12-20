@@ -12,6 +12,9 @@ local kos = require "kraxli.os"
 vim.g.maplocalleader = "," -- user request (= AstroNvim; LazyVim default "\\")
 vim.g.autoformat = false
 vim.g.ai_cmp = false
+-- <Tab> applies sidekick NES suggestions (normal + insert, LazyVim default); off: <Tab> = snippet / copilot / <Tab>,
+-- NES via <leader>ae. Read on each <Tab>, so `:let g:kraxli_tab_nes = v:true` switches it at runtime.
+vim.g.kraxli_tab_nes = false
 -- command line: "classic" = at the bottom of the screen (like AstroNvim), "popup" = LazyVim's popup
 vim.g.kraxli_cmdline = vim.g.kraxli_cmdline or "classic" -- or "popup"
 vim.g.lazyvim_python_lsp = "basedpyright"

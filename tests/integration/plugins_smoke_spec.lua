@@ -21,7 +21,24 @@ describe("plugin smoke", function()
   it("sidekick tools configured", function()
     local tools = LazyVim.opts("sidekick.nvim").cli.tools
     for _, t in ipairs { "claude", "gemini", "antigravity", "agy", "copilot" } do ok(tools[t], t) end
-    eq(false, LazyVim.opts("sidekick.nvim").nes.enabled)
+    eq(true, LazyVim.opts("sidekick.nvim").nes.enabled)
+    ok(LazyVim.opts("nvim-lspconfig").servers.copilot, "copilot LSP for NES")
+  end)
+  it("<Tab> applies NES only with vim.g.kraxli_tab_nes (default false)", function()
+    T.load "sidekick.nvim"
+    LazyVim.opts "sidekick.nvim" -- resolves the opts functions (defines + gates the ai_nes action)
+    eq(false, vim.g.kraxli_tab_nes)
+    local Nes = require "sidekick.nes"
+    local jumped = 0
+    T.stub(Nes, "have", function() return true end)
+    T.stub(Nes, "jump", function() jumped = jumped + 1 return true end)
+    eq(nil, LazyVim.cmp.actions.ai_nes())
+    eq(0, jumped)
+    vim.g.kraxli_tab_nes = true
+    local ret = LazyVim.cmp.actions.ai_nes()
+    vim.g.kraxli_tab_nes = false
+    eq(true, ret)
+    eq(1, jumped)
   end)
   it("codecompanion: share file / line / selection, q hides, <leader>Cd closes (no request sent)", function()
     local function feed(k)

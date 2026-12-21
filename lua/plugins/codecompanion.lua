@@ -56,6 +56,10 @@ return {
         },
       },
     },
+    config = function(_, opts)
+      require("codecompanion").setup(opts)
+      require("kraxli.ai_guard").setup_codecompanion() -- no files on vim.g.kraxli_ai_ignore
+    end,
     -- stylua: ignore
     keys = {
       { "<leader>C", "", desc = "+codecompanion", mode = { "n", "x" } },

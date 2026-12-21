@@ -8,6 +8,10 @@ dirNvim = "~/.config/nvim"
 dirLvimConf = "~/.config/lvim"
 fileIds = "/02_Documents/cr_ids/id.txt"
 
+-- files / directories no AI client may see (Copilot, sidekick, codecompanion, Claude Code via sidekick);
+-- "name" anywhere, "dir/" a directory anywhere, "/abs" or "~/p" a path; globs allowed (lua/kraxli/ai_guard.lua)
+vim.g.kraxli_ai_ignore = { "ids.txt", "cr_ids/" }
+
 
 -- directories for vimscript
 vim.g.dirDbox = dirDbox

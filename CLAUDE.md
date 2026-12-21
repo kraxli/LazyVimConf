@@ -1,6 +1,6 @@
 # CLAUDE.md — kraxli's Neovim config (LazyVim)
 
-`~/.config/nvim` is a **LazyVim v16** config (Neovim 0.12). It was migrated from kraxli's AstroNvim v6
+`~/.config/nvim` is a **LazyVim v16** config (Neovim 0.13). It was migrated from kraxli's AstroNvim v6
 config; everything that deliberately differs from that config, and why, is in **`DEVIATIONS.md`** (the
 history; keep it in sync). This file describes the **current state** and the rules for changing it.
 For general LazyVim/Neovim API questions use the `neovim` skill (`~/.claude/skills/neovim`).
@@ -47,6 +47,7 @@ lua/kraxli/                ported helpers (namespaced to avoid module clashes)
   term.lua                 terminal helpers on Snacks.terminal (open/toggle/send/pick)
   notes.lua                telekasten behaviour on obsidian.nvim (weekly notes, links, calendar, panel)
   grug.lua                 shared grug-far opener
+  ai_guard.lua             vim.g.kraxli_ai_ignore (user/settings.lua): files no AI client sees (copilot, sidekick, codecompanion)
   inlay_hints.lua          insert LSP inlay hints into the buffer (`<leader>lt` line / `lT` buffer)
   done_items.lua           done list items (`- [x] …`) italic + faded in markdown/text/org (decoration provider)
   whichkey.lua             cursor for the which-key popup (<Down>/<C-j>/<Up>/<C-k> move, <CR>/<C-l> run, <Left>/<C-h> back)

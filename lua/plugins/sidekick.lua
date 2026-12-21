@@ -60,7 +60,6 @@ return {
           },
         },
         tools = {
-          claude = { cmd = { "claude" } },
           gemini = { cmd = { "gemini" } },
           antigravity = agy_tool(),
           agy = agy_tool(),
@@ -112,13 +111,29 @@ return {
         desc = "Accept inline completion",
       },
     },
+    config = function(_, opts)
+      require("sidekick").setup(opts)
+      require("kraxli.ai_guard").setup_sidekick() -- no context from files on vim.g.kraxli_ai_ignore
+    end,
     init = function()
+      require("kraxli.ai_guard").setup_lsp() -- the Copilot LSP (<leader>al) skips files on the ignore list
       -- sidekick CLIs receive <Esc> themselves: <Esc> goes to the CLI, <Esc><Esc> = terminal normal mode
       vim.api.nvim_create_autocmd("FileType", {
         group = vim.api.nvim_create_augroup("kraxli_sidekick_esc", { clear = true }),
         pattern = "sidekick_terminal",
         desc = "sidekick CLI: <Esc> to the CLI, <Esc><Esc> normal mode",
         callback = function(args) require("kraxli.term").double_esc(args.buf) end,
+      })
+    end,
+  },
+  {
+    -- Claude Code gets vim.g.kraxli_ai_ignore as permission deny rules (`--settings`)
+    "folke/sidekick.nvim",
+    opts = function(_, opts)
+      opts.cli = opts.cli or {}
+      opts.cli.tools = opts.cli.tools or {}
+      opts.cli.tools.claude = vim.tbl_extend("force", opts.cli.tools.claude or {}, {
+        cmd = require("kraxli.ai_guard").claude_cmd { "claude" },
       })
     end,
   },

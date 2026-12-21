@@ -426,8 +426,9 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
 
 - **sidekick NES on** (user request, 2026-12-20; same in `~/.config/nvim-astro-cl`; AstroNvim had
   `nes.enabled = false` and the Copilot LSP blocked via astrolsp `handlers = { copilot = false }`):
-  `nes.enabled = true`, so the Copilot LSP (`copilot-language-server`) runs next to copilot.lua, which keeps the
-  ghost text (copilot.lua's own `nes` stays off). sidekick loads on file open (`LazyFile` / `User AstroFile`)
+  `nes.enabled = true`: NES uses the Copilot LSP (`copilot-language-server`). In LazyVim that is copilot.lua's
+  own client (the `ai.copilot` extra disables lspconfig's `copilot`), in AstroNvim a second Copilot server
+  next to copilot.lua. copilot.lua keeps the ghost text (its own `nes` stays off). sidekick loads on file open (`LazyFile` / `User AstroFile`)
   instead of only on its keys, so NES sees edits from the start. `<leader>ae` = **Apply NES** (applies the
   suggestion wherever it is); `<Tab>` does NES only with `vim.g.kraxli_tab_nes = true` (default `false`, user request); `<leader>uN` toggles NES (LazyVim).
 
@@ -436,6 +437,16 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   basedpyright's `-> float`, `x: float`, `width=`), using the text edits the server sends with each hint
   (`lua/kraxli/inlay_hints.lua`; asks the server afresh, so it also works while hints are hidden with `<leader>uh`).
   Only in buffers whose LSP has inlay hints.
+
+- **Files hidden from all AI clients** (user request, 2026-12-21; same in `~/.config/nvim-astro-cl`, new in
+  both): `vim.g.kraxli_ai_ignore` in `lua/user/settings.lua` (personal; now `{ "ids.txt", "cr_ids/" }`) lists
+  files/directories (`name` anywhere, `dir/` directory anywhere, `/abs` or `~/p` path, globs allowed).
+  `lua/kraxli/ai_guard.lua` enforces it: copilot.lua `should_attach` (ghost text and, in LazyVim, NES),
+  `root_dir` of the vim.lsp `copilot` config (AstroNvim NES, `<leader>al`), sidekick context (`{file}`,
+  `{this}`, `{selection}`, … fail in such a buffer; `{buffers}` leaves them out), codecompanion (buffer/file
+  context, selections, viewport, inline edits, `read_file` tool, ACP file reads), and Claude Code started by
+  sidekick gets `Read(…)`/`Edit(…)` deny rules via `--settings`. Not covered: other CLI agents (Copilot CLI,
+  Gemini, agy) and shell commands an agent runs; a notification says when something was held back.
 
 - **codecompanion.nvim next to sidekick** (user request, 2026-12-20; new, it was disabled in AstroNvim):
   `lua/plugins/codecompanion.lua`. sidekick = CLI agents in a terminal (`<leader>a…`, `<C-.>`), codecompanion =

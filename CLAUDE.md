@@ -65,7 +65,7 @@ which-key groups), `bufferline`, `persistence`, `smart-splits` (+ kitty backend)
 `treesitter`, `sql`, `rest` (kulala group label), `neotest`, `refactoring`, `overseer`, `outline` (quarto-aware `<leader>cs`/`lS`), `org`, `obsidian`, `writing` (abolish,
 markdown-preview, img-clip, bullets, table-mode), `prose-mode`, `git` (neogit + codediff), `quickfix`
 (quicker), `neogen`, `editing` (easy-align, rainbow, matchup), `misc` (helpview, kitty-scrollback,
-package-info), `auto-save`.
+package-info), `auto-save`, `yanky` (yank history only).
 
 ## Extras (`lazyvim.json`)
 
@@ -110,7 +110,7 @@ ui.{mini-indentscope, treesitter-context}, util.rest.
 | `c`, `d`, `s`, `u`, `w`, `x` | LazyVim (code, debug, search + grug variants `sr/se/sf/sx/sS`, UI toggles, windows, lists) |
 | `D` | codediff |
 | `e` / `E` | neo-tree / toggle focus |
-| `f` | find (LazyVim + `fw`/`fW` grep root/cwd (= `sg`/`sG`), `fc` commands / `fC` config files, `fk` keymaps, `fj` jumps, `fs` spelling, `fo` smart, `ft` terminals, `fn` notifications, …) |
+| `f` | find (LazyVim + `fw`/`fW` grep root/cwd (= `sg`/`sG`), `fc` commands / `fC` config files, `fk` keymaps, `fj` jumps, `fs` spelling, `fo` smart, `ft` terminals, `fn` notifications, `fx` resume, `fy` yank history, …) |
 | `g` | git (see above) |
 | `i` | snacks image hover |
 | `l` | LSP (AstroNvim layout; texlab `lB`/`lF`; `lS` outline = `<leader>cs`; `lt`/`lT` insert inlay hints); Lazy is `<leader>pl` |

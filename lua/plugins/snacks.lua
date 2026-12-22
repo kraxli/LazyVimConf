@@ -103,7 +103,6 @@ return {
       { "<leader>fk", function() Snacks.picker.keymaps() end, desc = "Find keymaps" },
       { "<leader>fs", spell, desc = "Spell suggestions" },
       { "<leader>f/", function() Snacks.picker.lines() end, desc = "Buffer Lines" },
-      { "<leader>fu", function() Snacks.picker.resume() end, desc = "Resume last" },
       { "<leader>fx", function() Snacks.picker.resume() end, desc = "Resume last" },
       { "<leader>fo", function() Snacks.picker.smart() end, desc = "Find buffers/recent/files" },
       { "<leader>ft", function() require("kraxli.term").pick() end, desc = "Terminals" },

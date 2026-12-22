@@ -443,6 +443,12 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   (`lua/kraxli/inlay_hints.lua`; asks the server afresh, so it also works while hints are hidden with `<leader>uh`).
   Only in buffers whose LSP has inlay hints.
 
+- **Yank history** (user request, 2026-12-22; same in `~/.config/nvim-astro-cl`, new in both): yanky.nvim
+  only as history (`lua/plugins/yanky.lua`): the last 100 yanks, kept across restarts (shada), also text
+  copied outside Neovim; `<leader>fy` opens them in the snacks picker. Unlike LazyVim's `coding.yanky` extra,
+  `y`/`p`/`P`/`[y`/`]y` stay Neovim's keys and `<leader>p` stays the packages group. `<leader>fu` (a second
+  "Resume last" next to `<leader>fx`) is removed; in AstroNvim `<Leader>fu` is AstroNvim's undo history again.
+
 - **<CR> in lists like MS Word** (user request, 2026-12-22; same in `~/.config/nvim-astro-cl`): <CR> at the
   end of an item still starts a new item; on an **empty** item (also `- [ ] `) it moves the item one level
   back, and on level 1 it removes the bullet (old: removed the bullet at any level). Markdown/quarto/text/tex/

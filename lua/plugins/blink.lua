@@ -65,6 +65,8 @@ return {
         },
       },
       nes = { enabled = false },
+      -- no markdown (LazyVim's ai.copilot extra enables it; = copilot.lua default, as in AstroNvim)
+      filetypes = { markdown = false },
       -- never attach to files on vim.g.kraxli_ai_ignore (lua/user/settings.lua)
       should_attach = function(buf, name) return require("kraxli.ai_guard").copilot_should_attach(buf, name) end,
     },

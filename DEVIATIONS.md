@@ -465,6 +465,9 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   context, selections, viewport, inline edits, `read_file` tool, ACP file reads), and Claude Code started by
   sidekick gets `Read(…)`/`Edit(…)` deny rules via `--settings`. Not covered: other CLI agents (Copilot CLI,
   Gemini, agy) and shell commands an agent runs; a notification says when something was held back.
+  The list also holds the notes vault `~/Gdrive/PKD/` (user request, 2026-12-22). Copilot (copilot.lua)
+  no longer completes in markdown: LazyVim's `ai.copilot` extra enables it, now `filetypes = { markdown =
+  false }` (= copilot.lua's default and AstroNvim; user request, 2026-12-22).
 
 - **codecompanion.nvim next to sidekick** (user request, 2026-12-20; new, it was disabled in AstroNvim):
   `lua/plugins/codecompanion.lua`. sidekick = CLI agents in a terminal (`<leader>a…`, `<C-.>`), codecompanion =

@@ -36,7 +36,7 @@ spell/                     en.utf-8.add(.spl/.sug), mthesaur.txt (de.utf-8.spl l
 after/lsp/*.lua            basedpyright, taplo, typos_lsp, texlab (settings only)
 after/queries/markdown/    highlight/injection extensions
 queries/markdown_inline/   matchup.scm (fast-compiling replacement of vim-matchup's query)
-lua/user/settings.lua      kraxli's personal globals (dirGdrive, dirPkd, vim.g.dirPkd, …); loaded first in options.lua
+lua/user/settings.lua      kraxli's personal settings (vim.g.dirPkd, fileIds, dirOnedrive, dirDbox, kraxli_ai_ignore); loaded first in options.lua
 lua/config/                options.lua, keymaps.lua, autocmds.lua, lazy.lua
 lua/kraxli/                ported helpers (namespaced to avoid module clashes)
   utils.lua                all old utils functions (paths, pandoc, checkboxes, sys_app_open, …)

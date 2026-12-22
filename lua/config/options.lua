@@ -2,7 +2,7 @@
 -- Default options that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/options.lua
 -- Ported from the AstroNvim config (see CLAUDE.md / DEVIATIONS.md).
 
--- kraxli's personal settings (globals dirGdrive, dirPkd, vim.g.dirPkd, ...)
+-- kraxli's personal settings (vim.g.dirPkd, vim.g.fileIds, vim.g.kraxli_ai_ignore, ...)
 pcall(require, "user.settings")
 dir_vd_temp = "~/.vd_temp/" -- from global_vars.lua (used by visidata helpers)
 

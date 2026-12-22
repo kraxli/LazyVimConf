@@ -314,8 +314,13 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   `<Left>` = "back" swallowed the key, so the cursor could not move left); use `<C-j>`/`<C-k>`/`<C-l>`/`<C-h>`
   there (fix, user report; = `~/.config/nvim-astro-cl`).
   Implemented in `lua/kraxli/whichkey.lua` (wraps which-key's key dispatcher and redraw).
-- **which-key group labels fixed:** `<leader>o` "orgmode" (the overseer extra still labelled it "overseer"),
-  `<leader>q` "quarto / quit" (LazyVim: "quit/session"), `<leader>m` "overseer", `<leader>R` "refactor / rest".
+- **which-key group labels fixed** (one label per group, no duplicates; user request 2026-12-22):
+  `<leader>o` "+Org" (`org.lua`; the overseer extra's "overseer" label is filtered out in `overseer.lua`),
+  `<leader>m` "+ Overseer" (`overseer.lua`), `<leader>l` "Language Tools" (AstroNvim's name and icon, one global label in `snacks.lua`; the buffer-local "+lsp" is gone), `<leader>q` = LazyVim's "quit/session" (in quarto buffers the
+  buffer-local "Quarto / quit": quarto keys plus LazyVim's quit/session keys; buffer-local labels of quarto
+  and iron are added once per buffer, FileType fires several times), `<leader>R` "refactor / rest". `<leader>uf`/`uF` (buffer/global
+  autoformat) are created once on the swapped keys (`options.lua` wraps `LazyVim.format.snacks_toggle`), so
+  the keymap and the which-key label agree (old: re-mapped in keymaps.lua, which left LazyVim's labels too).
   `<leader>R` is shared by refactoring.nvim and the util.rest extra (kulala): kulala's keys are mostly
   `.http`-buffer-local (global ones: `<leader>Rb` scratchpad, `<leader>Rr` replay) and take precedence in
   `.http` files; `lua/plugins/rest.lua` drops kulala's duplicate group stub.
@@ -437,6 +442,13 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   basedpyright's `-> float`, `x: float`, `width=`), using the text edits the server sends with each hint
   (`lua/kraxli/inlay_hints.lua`; asks the server afresh, so it also works while hints are hidden with `<leader>uh`).
   Only in buffers whose LSP has inlay hints.
+
+- **<CR> in lists like MS Word** (user request, 2026-12-22; same in `~/.config/nvim-astro-cl`): <CR> at the
+  end of an item still starts a new item; on an **empty** item (also `- [ ] `) it moves the item one level
+  back, and on level 1 it removes the bullet (old: removed the bullet at any level). Markdown/quarto/text/tex/
+  gitcommit: bullets.vim `bullets_delete_last_bullet_if_empty = 2` (one level = one `shiftwidth`, bullet
+  type follows `bullets_outline_levels`). Org: the `kraxli_org_lists` <CR> handler outdents to the indent of
+  the parent item (else one `shiftwidth`); `o` in normal mode still clears an empty item.
 
 - **Files hidden from all AI clients** (user request, 2026-12-21; same in `~/.config/nvim-astro-cl`, new in
   both): `vim.g.kraxli_ai_ignore` in `lua/user/settings.lua` (personal; now `{ "ids.txt", "cr_ids/" }`) lists

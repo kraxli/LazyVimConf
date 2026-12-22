@@ -90,7 +90,7 @@ return {
     ft = list_fts,
     init = function()
       vim.g.bullets_enabled_file_types = list_fts
-      vim.g.bullets_delete_last_bullet_if_empty = 1
+      vim.g.bullets_delete_last_bullet_if_empty = 2 -- like Word: <CR> on an empty item outdents, at level 1 removes the bullet
       vim.g.bullets_auto_indent_after_colon = 1
       vim.g.bullets_max_alpha_characters = 2
       vim.g.bullets_renumber_on_change = 1

@@ -189,12 +189,9 @@ return {
         { "<leader>p", group = "packages" },
         { "<leader>y", group = "yank" },
         { "<leader>z", group = "notes / text" },
-        { "<leader>l", group = "lsp" },
+        -- the only label of <leader>l (AstroNvim's name and icon); also for lf/lI/lS without an LSP
+        { "<leader>l", group = "Language Tools", mode = { "n", "x" }, icon = require("kraxli.icons").ActiveLSP },
         { "<leader>S", group = "sessions" },
-        -- fix group labels from LazyVim/extras whose keys moved (see DEVIATIONS)
-        { "<leader>o", group = "orgmode" }, -- overseer extra labels it "overseer" (overseer is on <leader>m)
-        { "<leader>q", group = "quarto / quit" }, -- LazyVim: "quit/session"
-        { "<leader>m", group = "overseer" },
       },
     },
   },

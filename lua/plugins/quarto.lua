@@ -49,7 +49,11 @@ return {
           map({ "v", "x" }, prefix_r .. "s", "<cmd>QuartoSendRange<CR>", "Quarto run visual range")
           map("n", prefix_r .. "E", function() require("quarto.runner").run_all(true) end, "Quarto run everything (all languages)")
           local ok, wk = pcall(require, "which-key")
-          if ok then wk.add { buffer = ev.buf, mode = { "n", "v" }, { "<leader>q", group = "󰐗 Quarto" } } end
+          -- once per buffer (FileType can fire several times); quarto keys + LazyVim's quit/session keys
+          if ok and not vim.b[ev.buf].kraxli_wk_quarto then
+            vim.b[ev.buf].kraxli_wk_quarto = true
+            wk.add { buffer = ev.buf, mode = { "n", "v" }, { "<leader>q", group = "󰐗 Quarto / quit" } }
+          end
         end,
       })
     end,

@@ -88,6 +88,19 @@ end
 return {
   "stevearc/overseer.nvim",
   optional = true,
+  specs = {
+    {
+      -- the overseer extra labels <leader>o "overseer"; overseer is on <leader>m here, <leader>o is org
+      "folke/which-key.nvim",
+      optional = true,
+      opts = function(_, opts)
+        opts.spec = vim.tbl_filter(
+          function(s) return not (type(s) == "table" and s[1] == "<leader>o" and s.group == "overseer") end,
+          opts.spec or {}
+        )
+      end,
+    },
+  },
   -- stylua: ignore
   keys = function()
     return {

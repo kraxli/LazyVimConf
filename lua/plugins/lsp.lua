@@ -11,7 +11,6 @@ return {
         ["*"] = {
           -- stylua: ignore
           keys = {
-            { "<leader>l", "", desc = "+lsp" },
             { "<leader>la", vim.lsp.buf.code_action, desc = "Code action", mode = { "n", "x" }, has = "codeAction" },
             { "<leader>lr", vim.lsp.buf.rename, desc = "Rename", has = "rename" },
             { "<leader>lR", vim.lsp.buf.references, desc = "References", has = "references" },

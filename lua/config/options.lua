@@ -8,6 +8,20 @@ dir_vd_temp = "~/.vd_temp/" -- from global_vars.lua (used by visidata helpers)
 
 local kos = require "kraxli.os"
 
+-- autoformat toggles in the AstroNvim order: <leader>uf = buffer, <leader>uF = global (LazyVim: the other
+-- way round). LazyVim's keymaps.lua (runs after this file) maps them via snacks_toggle(); swapping the keys
+-- here creates each toggle once, keymap and which-key label on the right key (no duplicate labels).
+do
+  local swap = { ["<leader>uf"] = "<leader>uF", ["<leader>uF"] = "<leader>uf" }
+  local snacks_toggle = LazyVim.format.snacks_toggle
+  LazyVim.format.snacks_toggle = function(...)
+    local toggle = snacks_toggle(...)
+    local map = toggle.map
+    toggle.map = function(self, keys, opts) return map(self, swap[keys] or keys, opts) end
+    return toggle
+  end
+end
+
 -- globals ---------------------------------------------------------------------
 vim.g.maplocalleader = "," -- user request (= AstroNvim; LazyVim default "\\")
 vim.g.autoformat = false

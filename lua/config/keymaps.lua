@@ -24,11 +24,7 @@ map("n", "<leader>pS", function() require("lazy").sync() end, { desc = "Lazy syn
 map("n", "<leader>n", "<cmd>enew<cr>", { desc = "New File" })
 map("n", "<leader>N", "<cmd>tabnew<cr>", { desc = "New Tab" })
 
--- autoformat toggles in the old order: uf = buffer, uF = global
-del("n", "<leader>uf")
-del("n", "<leader>uF")
-LazyVim.format.snacks_toggle(true):map "<leader>uf"
-LazyVim.format.snacks_toggle():map "<leader>uF"
+-- autoformat toggles in the old order (uf = buffer, uF = global): keys swapped in options.lua
 
 -- quit ------------------------------------------------------------------------------
 map("n", "<leader>Q", function() require("kraxli.confirm_popup").quit_all() end, { desc = "Quit all" })

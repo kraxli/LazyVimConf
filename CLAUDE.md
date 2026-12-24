@@ -36,7 +36,7 @@ spell/                     en.utf-8.add(.spl/.sug), mthesaur.txt (de.utf-8.spl l
 after/lsp/*.lua            basedpyright, taplo, typos_lsp, texlab (settings only)
 after/queries/markdown/    highlight/injection extensions
 queries/markdown_inline/   matchup.scm (fast-compiling replacement of vim-matchup's query)
-lua/user/settings.lua      kraxli's personal settings (vim.g.dirPkd, fileIds, dirOnedrive, dirDbox, kraxli_ai_ignore); loaded first in options.lua
+lua/user/settings.lua      kraxli's personal settings (vim.g.dirPkd, fileIds, dirOnedrive, dirDbox, kraxli_ai_ignore, kraxli_ai_ignore_model); loaded first in options.lua
 lua/config/                options.lua, keymaps.lua, autocmds.lua, lazy.lua
 lua/kraxli/                ported helpers (namespaced to avoid module clashes)
   utils.lua                all old utils functions (paths, pandoc, checkboxes, sys_app_open, …)
@@ -47,7 +47,7 @@ lua/kraxli/                ported helpers (namespaced to avoid module clashes)
   term.lua                 terminal helpers on Snacks.terminal (open/toggle/send/pick)
   notes.lua                telekasten behaviour on obsidian.nvim (weekly notes, links, calendar, panel)
   grug.lua                 shared grug-far opener
-  ai_guard.lua             vim.g.kraxli_ai_ignore (user/settings.lua): files no AI client sees (copilot, sidekick, codecompanion)
+  ai_guard.lua             vim.g.kraxli_ai_ignore (user/settings.lua): files no AI client sees (copilot, sidekick, codecompanion), except the codecompanion model in vim.g.kraxli_ai_ignore_model
   inlay_hints.lua          insert LSP inlay hints into the buffer (`<leader>ch` line / `cH` buffer)
   done_items.lua           done list items (`- [x] …`) italic + faded in markdown/text/org (decoration provider)
   whichkey.lua             cursor for the which-key popup (<Down>/<C-j>/<Up>/<C-k> move, <CR>/<C-l> run, <Left>/<C-h> back)

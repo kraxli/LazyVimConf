@@ -479,6 +479,14 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   The list also holds the notes vault `~/Gdrive/PKD/` (user request, 2026-12-22). Copilot (copilot.lua)
   no longer completes in markdown: LazyVim's `ai.copilot` extra enables it, now `filetypes = { markdown =
   false }` (= copilot.lua's default and AstroNvim; user request, 2026-12-22).
+  **One chosen model may see these files** (user request, 2026-12-24; codecompanion only):
+  `vim.g.kraxli_ai_ignore_model = "adapter/model"` in `lua/user/settings.lua`, e.g. `"ollama/qwen2.5-coder:7b"`
+  (local) or `"ollama/qwen3-coder:480b-cloud"` (Ollama cloud: the files go to ollama.com); `""` (default) = no
+  model. The readers let blocked content through only for the chat of the current buffer / the inline request
+  whose adapter and model are exactly that (a new chat from a blocked buffer only if the default adapters
+  are), and every HTTP or ACP request to any other adapter/model is refused when it contains a line of such
+  content read before (e.g. after `ga` to Copilot). ACP agents never read blocked files. Copilot, sidekick and
+  Claude Code stay blocked.
 
 - **codecompanion.nvim next to sidekick** (user request, 2026-12-20; new, it was disabled in AstroNvim):
   `lua/plugins/codecompanion.lua`. sidekick = CLI agents in a terminal (`<leader>a…`, `<C-.>`), codecompanion =

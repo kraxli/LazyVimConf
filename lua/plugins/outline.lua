@@ -1,4 +1,4 @@
--- outline.nvim (LazyVim extra editor.outline): <leader>cs / <leader>lS (AstroNvim key) toggle the outline.
+-- outline.nvim (LazyVim extra editor.outline): <leader>cs toggles the outline.
 --
 -- quarto (user request): markdown headers when the cursor is in markdown, the code symbols of the cell's
 -- language when it is in a code cell. In quarto buffers the only symbol provider is otter-ls, which answers
@@ -29,7 +29,6 @@ return {
   "hedyhli/outline.nvim",
   keys = {
     { "<leader>cs", toggle, desc = "Toggle Outline" },
-    { "<leader>lS", toggle, desc = "Symbols outline" },
   },
   opts = function(_, opts)
     opts.providers = opts.providers or {}

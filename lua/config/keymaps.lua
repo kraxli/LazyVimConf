@@ -13,7 +13,7 @@ pcall(function() require("kraxli.confirm_popup").setup() end) -- popup for "Save
 
 -- LazyVim core keymaps removed / moved --------------------------------------------
 del({ "i", "x", "n", "s" }, "<C-s>") -- keep native i_CTRL-S signature help (old config)
-del("n", "<leader>l") -- <leader>l = LSP group; Lazy -> <leader>pl
+del("n", "<leader>l") -- <leader>l stays free (Lazy -> <leader>pl)
 -- (<leader>fn / <leader>ft are redefined in snacks.lua; LazyVim.safe_keymap_set then skips the core ones)
 del("i", "<A-j>")
 del("i", "<A-k>")
@@ -70,6 +70,15 @@ map("x", "zi", '"zc_<C-r>z_<Esc>', { desc = "Italic selection" })
 
 -- visual / insert -------------------------------------------------------------------------
 map({ "v", "x" }, "<C-c>", "y", { desc = "Yank" })
+-- AstroNvim keys (user request): indent the selection and keep it (visual only, not select mode, so
+-- snippet jumps on <Tab> stay); <C-arrows> switch to block selection and extend it
+map("x", "<Tab>", ">gv", { desc = "Indent line" })
+map("x", "<S-Tab>", "<gv", { desc = "Unindent line" })
+for key, dir in pairs { ["<C-Down>"] = "j", ["<C-Up>"] = "k", ["<C-Left>"] = "h", ["<C-Right>"] = "l" } do
+  map("x", key, function() return (vim.fn.mode() == "\22" and "" or "<C-v>") .. dir end, { expr = true, desc = "Block select " .. ({ j = "down", k = "up", h = "left", l = "right" })[dir] })
+end
+-- terminal: <C-BS> = terminal normal mode (AstroNvim key; needs a terminal that sends <C-BS>, e.g. kitty)
+map("t", "<C-BS>", "<C-\\><C-n>", { desc = "Terminal normal mode" })
 map("i", "jj", "<Esc>")
 map("i", "jk", "<Esc>")
 map("i", "<S-Tab>", "<C-V><Tab>", { desc = "Tab character" })

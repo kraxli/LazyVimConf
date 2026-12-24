@@ -19,7 +19,7 @@ Legend:
 | `<leader>c` | close buffer (AstroNvim default) | code group | **code group** (LazyVim); close buffer = `q`, `<leader>bd`, `<C-D>` (insert) | Dropped |
 | `<leader>C` | force close buffer | — | not mapped; use `<leader>bD` (LazyVim "delete buffer and window") or `:bd!` | Dropped |
 | `<leader>w` | save (AstroNvim default) | windows group | **windows group** (LazyVim); save with `:w` / `W` / `ww` abbreviations | Dropped |
-| `<leader>l` | LSP group | `:Lazy` | **LSP group** (old); Lazy on `<leader>pl` | LazyVim override + Moved |
+| `<leader>l` | LSP group | `:Lazy` | **free** (2026-12-23, user request: the AstroNvim-style `<leader>l` LSP group is removed, LazyVim's `<leader>c…` / `g…` LSP keys are used; new: `<leader>cu` references picker, `<leader>ch`/`cH` insert inlay hints, `<leader>cI` Conform info; LaTeX build/forward = vimtex `,ll`/`,lv`); Lazy on `<leader>pl` | LazyVim override + Moved |
 | `<leader>q` | disabled; quarto prefix | quit / session group | **quarto prefix** (buffer-local); LazyVim `<leader>qq` Quit All kept (user decision 2026-11-29) | LazyVim override |
 | `<leader>qs/qS/ql/qd` | — (AstroNvim sessions were `<leader>S*`) | persistence sessions | `<leader>Ss` / `SS` / `Sl` / `Sd` | Moved |
 | `<leader>S` | sessions group (AstroNvim) | select scratch buffer | sessions; scratch select → `<leader>bS` | Moved |
@@ -99,7 +99,7 @@ Also: LazyVim's lang.r hook (`<Enter>` = send line & down, `x` `<Enter>` = send 
 |---|---|---|
 | AstroNvim / astrocore / astroui / astrolsp | LazyVim | |
 | heirline (statusline with clock, winbar breadcrumbs) | lualine (LazyVim; clock already in `lualine_z`) | no winbar breadcrumbs; oil winbar via oil's own `win_options.winbar` |
-| aerial.nvim (`filter_kind` list) | outline.nvim (`editor.outline`, `<leader>cs`, `<leader>lS`) | `<leader>lS` (AstroNvim's aerial key) added again on user request (see "Quarto outline") |
+| aerial.nvim (`filter_kind` list) | outline.nvim (`editor.outline`, `<leader>cs`) | `<leader>lS` (AstroNvim's aerial key) was added again on user request and removed with the `<leader>l` group (2026-12-23) |
 | vim-sandwich | mini.surround (`s*` mappings) | |
 | codesettings.nvim | neoconf.nvim (`lsp.neoconf`) | both read `.vscode/settings.json`; neoconf also reads `.neoconf.json` |
 | nvim-notify (timeout 0) | snacks notifier (timeout 1000, bottom-up) | the old nvim-notify was shadowed by snacks notifier anyway |
@@ -152,10 +152,12 @@ Also: LazyVim's lang.r hook (`<Enter>` = send line & down, `x` `<Enter>` = send 
 | iron REPL helpers, `R_path`, `set_csv_app`, `file_path_gtd_actions` | globals in `_G` | module fields / locals |
 | `<leader>ft` | `Snacks.terminal.list()` only returns a table, so the key did nothing | picker over open terminals (`kraxli.term.pick`) |
 | `<F4>` (normal) | rhs `=strftime(...)<CR>P` (missing `"`; ran the `=` operator) | `"=strftime("%Y-%m-%d")<CR>P` |
-| texlab `<leader>lB` / `<leader>lF` | called `:TexlabBuild` / `:TexlabForward` (lspconfig names them `:LspTexlab*`); an `after/lsp` `on_attach` would also replace lspconfig's, which creates those commands | `:LspTexlabBuild` / `:LspTexlabForward` via LazyVim `servers.texlab.keys`; `after/lsp/texlab.lua` keeps only settings |
+| texlab `<leader>lB` / `<leader>lF` (removed 2026-12-23 with the `<leader>l` group; vimtex `,ll` / `,lv` instead) | called `:TexlabBuild` / `:TexlabForward` (lspconfig names them `:LspTexlab*`); an `after/lsp` `on_attach` would also replace lspconfig's, which creates those commands | `:LspTexlabBuild` / `:LspTexlabForward` via LazyVim `servers.texlab.keys`; `after/lsp/texlab.lua` keeps only settings |
 | telekasten `<leader>zfd` | `find_dialy_notes` (typo, function doesn't exist) | `find_daily_notes` |
 | telekasten `<leader>zx` | `:PasteImg` (no such command) | `:PasteImage` (img-clip) |
 | auto-save `condition` | true for **any** buffer with a filetype, including oil (`acwrite`) and other special buffers | only normal file buffers (filetype set and `buftype == ""`) |
+| `<leader>tf` / `th` / `tv` (2026-12-23/24) | all three toggled the same terminal (snacks identifies a terminal by cmd, cwd, env and count, not by position), so it stayed where it was first opened | `<leader>tf` / `th` / `tv` = one **shared** terminal (moves to the key's position; same key again hides it); `<leader>tF` / `tH` / `tV` = one terminal **per position** (`env = { KRAXLI_TERM = position }`). `<M-;>` (normal + terminal) toggles the right per-position one; it replaces `<C-'>` (the user's terminal sends neither `<C-'>` nor `<C-;>`). Same keys in AstroNvim (toggleterm, `lua/plugins/kraxli/toggleterm.lua`) |
+| conform `:Format` (2026-12-23) | created in the conform spec's `init`, which replaced LazyVim's `init`, so conform was never registered with `LazyVim.format`: `<leader>cf` said "No formatter available" in markdown (only the LSP was known) | `:Format` is created when conform loads (`cmd = "Format"`); LazyVim's registration runs again |
 
 ## 5. Not carried over because they were inactive in the old config
 
@@ -316,7 +318,7 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   Implemented in `lua/kraxli/whichkey.lua` (wraps which-key's key dispatcher and redraw).
 - **which-key group labels fixed** (one label per group, no duplicates; user request 2026-12-22):
   `<leader>o` "+Org" (`org.lua`; the overseer extra's "overseer" label is filtered out in `overseer.lua`),
-  `<leader>m` "+ Overseer" (`overseer.lua`), `<leader>l` "Language Tools" (AstroNvim's name and icon, one global label in `snacks.lua`; the buffer-local "+lsp" is gone), `<leader>q` = LazyVim's "quit/session" (in quarto buffers the
+  `<leader>m` "+ Overseer" (`overseer.lua`), `<leader>q` = LazyVim's "quit/session" (in quarto buffers the
   buffer-local "Quarto / quit": quarto keys plus LazyVim's quit/session keys; buffer-local labels of quarto
   and iron are added once per buffer, FileType fires several times), `<leader>R` "refactor / rest". `<leader>uf`/`uF` (buffer/global
   autoformat) are created once on the swapped keys (`options.lua` wraps `LazyVim.format.snacks_toggle`), so
@@ -414,7 +416,7 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   Settings in the module: `filetypes`, `fg_share`, `fg_share_light`.
 
 - **Quarto outline: headers in markdown, code symbols in code cells** (user request, 2026-12-19; same in
-  `~/.config/nvim-astro-cl` on aerial): `<leader>cs` and `<leader>lS` (AstroNvim's key, new here) toggle
+  `~/.config/nvim-astro-cl` on aerial): `<leader>cs` (and until 2026-12-23 `<leader>lS`) toggles
   outline.nvim through `lua/plugins/outline.lua`. In quarto buffers the only symbol provider is otter-ls, which
   answers for the language at the cursor (nothing in markdown), so the outline showed headers or code at
   random. Now the key press checks the language at the cursor (otter): markdown → outline.nvim's markdown
@@ -438,10 +440,19 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   suggestion wherever it is); `<Tab>` does NES only with `vim.g.kraxli_tab_nes = true` (default `false`, user request); `<leader>uN` toggles NES (LazyVim).
 
 - **Insert inlay hints** (user request, 2026-12-20; same in `~/.config/nvim-astro-cl`, new in both):
-  `<leader>lt` inserts the inlay hints of the current line, `<leader>lT` those of the whole buffer (e.g.
+  `<leader>ch` (was `<leader>lt` until 2026-12-23) inserts the inlay hints of the current line, `<leader>cH` (was `lT`) those of the whole buffer (e.g.
   basedpyright's `-> float`, `x: float`, `width=`), using the text edits the server sends with each hint
   (`lua/kraxli/inlay_hints.lua`; asks the server afresh, so it also works while hints are hidden with `<leader>uh`).
   Only in buffers whose LSP has inlay hints.
+
+- **AstroNvim keys added back** (user request, 2026-12-23; only where the key was free in LazyVim):
+  visual `<C-Up/Down/Left/Right>` block selection, terminal `<C-BS>` = terminal normal mode, `<leader>zx`
+  paste image (= `<leader>P`), `<leader>h` dashboard, `[r` / `]r` previous / next reference (= LazyVim's
+  `[[` / `]]`), insert `<C-s>` signature help (= `<C-k>`; normal `<C-s>` stays unmapped), visual `<Tab>` /
+  `<S-Tab>` indent / unindent keeping the selection (visual only; snippet jumps in select mode keep `<Tab>`),
+  `<leader>bO` sort buffers (picks extension / directory / relative directory / buffer number / tabs; AstroNvim
+  had `<leader>bs…`). Not added because taken: `<leader>w` (LazyVim's window group) and `<F7>` (normal mode:
+  Debugger stop).
 
 - **Yank history** (user request, 2026-12-22; same in `~/.config/nvim-astro-cl`, new in both): yanky.nvim
   only as history (`lua/plugins/yanky.lua`): the last 100 yanks, kept across restarts (shada), also text

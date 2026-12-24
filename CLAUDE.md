@@ -48,7 +48,7 @@ lua/kraxli/                ported helpers (namespaced to avoid module clashes)
   notes.lua                telekasten behaviour on obsidian.nvim (weekly notes, links, calendar, panel)
   grug.lua                 shared grug-far opener
   ai_guard.lua             vim.g.kraxli_ai_ignore (user/settings.lua): files no AI client sees (copilot, sidekick, codecompanion)
-  inlay_hints.lua          insert LSP inlay hints into the buffer (`<leader>lt` line / `lT` buffer)
+  inlay_hints.lua          insert LSP inlay hints into the buffer (`<leader>ch` line / `cH` buffer)
   done_items.lua           done list items (`- [x] …`) italic + faded in markdown/text/org (decoration provider)
   whichkey.lua             cursor for the which-key popup (<Down>/<C-j>/<Up>/<C-k> move, <CR>/<C-l> run, <Left>/<C-h> back)
   os.lua                   OS checks
@@ -62,7 +62,7 @@ which-key groups), `bufferline`, `persistence`, `smart-splits` (+ kitty backend)
 `trouble`, `colorscheme` (catppuccin-macchiato), `icons` (LazyVim icons = AstroNvim's), `mini` (surround/move/snippets/icons/indentscope/ai),
 `noice`, `oil`, `neo-tree`, `grug-far`, `sidekick`, `codecompanion`, `blink` (blink + copilot.lua + sources), `iron`, `r`,
 `quarto`, `uv`, `venv-selector` (disabled), `dap`, `lsp` (lspconfig + mason), `conform`, `lint`,
-`treesitter`, `sql`, `rest` (kulala group label), `neotest`, `refactoring`, `overseer`, `outline` (quarto-aware `<leader>cs`/`lS`), `org`, `obsidian`, `writing` (abolish,
+`treesitter`, `sql`, `rest` (kulala group label), `neotest`, `refactoring`, `overseer`, `outline` (quarto-aware `<leader>cs`), `org`, `obsidian`, `writing` (abolish,
 markdown-preview, img-clip, bullets, table-mode), `prose-mode`, `git` (neogit + codediff), `quickfix`
 (quicker), `neogen`, `editing` (easy-align, rainbow, matchup), `misc` (helpview, kitty-scrollback,
 package-info), `auto-save`, `yanky` (yank history only).
@@ -96,7 +96,7 @@ ui.{mini-indentscope, treesitter-context}, util.rest.
   `$HOME` or `/`); `<leader>fp` = snacks projects picker with the same markers.
 - **Python REPL:** iron (`<leader>r…` in python/quarto); quarto runner keys win in quarto buffers.
 - Kept AstroNvim-style choices: `cmdheight=0`, `wrap`, no `relativenumber`, `conceallevel=1`, custom listchars/showbreak,
-  no swapfile, diagnostics virtual text on current line only / no underline, `<C-s>` unmapped,
+  no swapfile, diagnostics virtual text on current line only / no underline, `<C-s>` unmapped (normal; insert = signature help),
   `<leader>uf`=buffer / `uF`=global, `q` closes file buffers (`Q` records).
 
 ## Leader prefixes
@@ -106,14 +106,15 @@ ui.{mini-indentscope, treesitter-context}, util.rest.
 | `a` | AI / sidekick (`aa` Antigravity, `aC` Claude, `ac` Copilot CLI, `a<CR>` toggle, `ae` apply NES, …) |
 | `A` | neogen annotate |
 | `C` | codecompanion, mirrors `a` (`C<CR>` toggle, `Ct`/`Cv`/`Cf` add, `Ci` inline edit, …); `<C-,>` toggle (sidekick: `<C-.>`) |
-| `b` | buffers (`br`/`bl` move, `bR`/`bL` close right/left, `bs`/`bS` scratch, `b.`/`bf` picker) |
+| `b` | buffers (`br`/`bl` move, `bR`/`bL` close right/left, `bs`/`bS` scratch, `b.`/`bf` picker, `bO` sort) |
 | `c`, `d`, `s`, `u`, `w`, `x` | LazyVim (code, debug, search + grug variants `sr/se/sf/sx/sS`, UI toggles, windows, lists) |
 | `D` | codediff |
 | `e` / `E` | neo-tree / toggle focus |
 | `f` | find (LazyVim + `fw`/`fW` grep root/cwd (= `sg`/`sG`), `fc` commands / `fC` config files, `fk` keymaps, `fj` jumps, `fs` spelling, `fo` smart, `ft` terminals, `fn` notifications, `fx` resume, `fy` yank history, …) |
 | `g` | git (see above) |
+| `h` | dashboard (AstroNvim key) |
 | `i` | snacks image hover |
-| `l` | LSP (AstroNvim layout; texlab `lB`/`lF`; `lS` outline = `<leader>cs`; `lt`/`lT` insert inlay hints); Lazy is `<leader>pl` |
+| `l` | free (LSP = LazyVim's `<leader>c…` + `cu` references, `ch`/`cH` insert inlay hints, `cI` Conform info; LaTeX = vimtex `,l…`); Lazy is `<leader>pl` |
 | `m` | overseer |
 | `n` / `N` | new file / new tab |
 | `o` | org.nvim (+ global `oo` gtd file) |
@@ -124,7 +125,7 @@ ui.{mini-indentscope, treesitter-context}, util.rest.
 | `t` / `T` | terminals / neotest |
 | `v` / `V` | python env (uv) / markdown preview |
 | `y` | yank paths |
-| `z` | notes (obsidian with the telekasten keys), text helpers (`zt` checkbox (also `<C-Space>` in list buffers), `zh/zH` headers, `zw`, `zb`) |
+| `z` | notes (obsidian with the telekasten keys), `zx` paste image, text helpers (`zt` checkbox (also `<C-Space>` in list buffers), `zh/zH` headers, `zw`, `zb`) |
 | `.` / `<CR>` | set cwd to file dir / next `<++>` template |
 
 ## Tests & verification

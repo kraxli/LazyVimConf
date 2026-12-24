@@ -1,4 +1,4 @@
--- LSP (nvim-lspconfig via LazyVim) + mason: old diagnostics, servers and the <leader>l LSP group
+-- LSP (nvim-lspconfig via LazyVim) + mason: old diagnostics, servers, extra <leader>c LSP keys
 return {
   {
     "neovim/nvim-lspconfig",
@@ -11,29 +11,19 @@ return {
         ["*"] = {
           -- stylua: ignore
           keys = {
-            { "<leader>la", vim.lsp.buf.code_action, desc = "Code action", mode = { "n", "x" }, has = "codeAction" },
-            { "<leader>lr", vim.lsp.buf.rename, desc = "Rename", has = "rename" },
-            { "<leader>lR", vim.lsp.buf.references, desc = "References", has = "references" },
-            { "<leader>lu", vim.lsp.buf.references, desc = "Search usage / ref.", has = "references" },
-            { "<leader>ls", function() Snacks.picker.lsp_symbols() end, desc = "Document symbols", has = "documentSymbol" },
-            { "<leader>lG", function() Snacks.picker.lsp_workspace_symbols() end, desc = "Workspace symbols", has = "workspace/symbol" },
-            { "<leader>ld", vim.diagnostic.open_float, desc = "Line diagnostics" },
-            { "<leader>lD", function() Snacks.picker.diagnostics() end, desc = "Diagnostics" },
-            { "<leader>li", function() Snacks.picker.lsp_config() end, desc = "LSP info" },
-            { "<leader>lh", vim.lsp.buf.signature_help, desc = "Signature help", has = "signatureHelp" },
-            { "<leader>lt", function() require("kraxli.inlay_hints").insert_line() end, desc = "Insert inlay hints (line)", has = "inlayHint" },
-            { "<leader>lT", function() require("kraxli.inlay_hints").insert_buffer() end, desc = "Insert inlay hints (buffer)", has = "inlayHint" },
+            -- LazyVim's <leader>c… LSP keys plus (user request, replacing the old <leader>l group):
+            -- AstroNvim keys: [r / ]r = LazyVim's [[ / ]] (references of the word under the cursor),
+            -- insert <C-s> = signature help (LazyVim: <C-k>)
+            { "]r", function() Snacks.words.jump(vim.v.count1) end, has = "documentHighlight", desc = "Next reference", enabled = function() return Snacks.words.is_enabled() end },
+            { "[r", function() Snacks.words.jump(-vim.v.count1) end, has = "documentHighlight", desc = "Previous reference", enabled = function() return Snacks.words.is_enabled() end },
+            { "<C-s>", vim.lsp.buf.signature_help, mode = "i", desc = "Signature help", has = "signatureHelp" },
+            { "<leader>cu", function() Snacks.picker.lsp_references() end, desc = "Search usage / references", has = "references" },
+            { "<leader>ch", function() require("kraxli.inlay_hints").insert_line() end, desc = "Insert inlay hints (line)", has = "inlayHint" },
+            { "<leader>cH", function() require("kraxli.inlay_hints").insert_buffer() end, desc = "Insert inlay hints (buffer)", has = "inlayHint" },
           },
         },
         markdown_oxide = { enabled = false }, -- would double marksman; also keeps mason-lspconfig from auto-enabling it
         typos_lsp = {},
-        texlab = {
-          -- stylua: ignore
-          keys = {
-            { "<leader>lB", "<cmd>LspTexlabBuild<cr>", desc = "LaTeX Build" },
-            { "<leader>lF", "<cmd>LspTexlabForward<cr>", desc = "LaTeX Forward Search" },
-          },
-        },
       },
     },
   },

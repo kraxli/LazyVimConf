@@ -77,7 +77,10 @@ return {
     ft = { "markdown", "quarto", "latex" },
     cmd = { "PasteImage", "ImgClipDebug", "ImgClipConfig" },
     -- stylua: ignore
-    keys = { { "<leader>P", "<CMD>PasteImage<CR>", desc = "Paste image from system clipboard" } },
+    keys = {
+      { "<leader>P", "<CMD>PasteImage<CR>", desc = "Paste image from system clipboard" },
+      { "<leader>zx", "<CMD>PasteImage<CR>", desc = "Paste Image" }, -- AstroNvim / telekasten key
+    },
     opts = {
       default = {
         prompt_for_file_name = false,

@@ -5,31 +5,33 @@ eigene Taste, die zusätzlich weiter funktioniert. Echte Konflikte (eine Taste, 
 
 ## `<leader>f` (deine) ↔ `<leader>s` (LazyVim)
 
-| Funktion | Deine Taste | LazyVims Taste |
-|---|---|---|
-| Zeilen im Puffer durchsuchen | `<leader>f/` | `<leader>sb` |
-| Befehle | `<leader>fc` | `<leader>sC` |
-| Tastenbelegungen | `<leader>fk` | `<leader>sk` |
-| Sprungliste | `<leader>fj` | `<leader>sj` |
-| Letzten Picker wieder öffnen | `<leader>fx` | `<leader>sR` |
+| Funktion                                            | Deine Taste                 | LazyVims Taste                                |
+| --------------------------------------------------- | --------------------------- | --------------------------------------------- |
+| Zeilen im Puffer durchsuchen                        | `<leader>f/`                | `<leader>sb`                                  |
+| Befehle                                             | `<leader>fc`                | `<leader>sC`                                  |
+| Tastenbelegungen                                    | `<leader>fk`                | `<leader>sk`                                  |
+| Sprungliste                                         | `<leader>fj`                | `<leader>sj`                                  |
+| Letzten Picker wieder öffnen                        | `<leader>fx`                | `<leader>sR`                                  |
 | Text suchen (grep) im Projekt / im aktuellen Ordner | `<leader>fw` / `<leader>fW` | `<leader>sg` / `<leader>sG` (und `<leader>/`) |
-| Farbschemata | `<leader>fS` | `<leader>uC` |
+| Farbschemata                                        | `<leader>fS`                | `<leader>uC`                                  |
 
-## `<leader>l` (deine) ↔ `<leader>c` / `<leader>s` (LazyVim)
+## `<leader>l` (entfernt am 2026-12-23)
 
-Diese Tasten gibt es nur in Puffern mit verbundenem Sprachserver.
+Die AstroNvim-Gruppe `<leader>l` gibt es nicht mehr; es gelten LazyVims Tasten: `<leader>ca` Code-Aktion,
+`<leader>cr` umbenennen, `<leader>cf` formatieren, `<leader>cl` LSP-Info, `<leader>cd` / `<leader>sd`
+Diagnosen, `<leader>ss` / `<leader>sS` Symbole, `<leader>cs` Outline, `gr` Verweise, `gK` Signatur.
+Neu dazu: `<leader>cu` Verweise (Picker), `<leader>ch` / `<leader>cH` Inlay-Hints einfügen (Zeile / Puffer),
+`<leader>cI` Conform-Info. LaTeX: vimtex `,ll` (kompilieren) / `,lv` (PDF anzeigen).
+
+## Weitere AstroNvim-Tasten mit LazyVim-Entsprechung (hinzugefügt am 2026-12-23)
 
 | Funktion | Deine Taste | LazyVims Taste |
 |---|---|---|
-| Code-Aktion | `<leader>la` | `<leader>ca` |
-| Umbenennen | `<leader>lr` | `<leader>cr` |
-| Formatieren | `<leader>lf` | `<leader>cf` |
-| LSP-Info | `<leader>li` | `<leader>cl` |
-| Diagnose der Zeile | `<leader>ld` | `<leader>cd` |
-| Alle Diagnosen | `<leader>lD` | `<leader>sd` |
-| Symbole der Datei | `<leader>ls` | `<leader>ss` |
-| Symbole im Projekt | `<leader>lG` | `<leader>sS` |
-| Outline | `<leader>lS` | `<leader>cs` |
+| Vorheriger / nächster Verweis | `[r` / `]r` | `[[` / `]]` |
+| Signaturhilfe (Insert-Modus) | `<C-s>` | `<C-k>` |
+| Bild einfügen | `<leader>zx` | `<leader>P` (deine ältere Taste) |
+| Terminal-Normalmodus | `<C-BS>` | `<Esc><Esc>` |
+| Auswahl ein- / ausrücken | `<Tab>` / `<S-Tab>` (Visual) | `>` / `<` |
 
 ## Nur bei dir (keine LazyVim-Entsprechung)
 
@@ -38,14 +40,13 @@ Diese Tasten gibt es nur in Puffern mit verbundenem Sprachserver.
 - `<leader>fs` Rechtschreibvorschläge
 - `<leader>ft` Terminal-Picker
 - `<leader>fy` Yank-History
-- `<leader>lR` / `<leader>lu` Verweise, `<leader>lh` Signatur
-- `<leader>lt` / `<leader>lT` Inlay-Hints einfügen (Zeile / Puffer)
-- `<leader>lI` Conform-Info
+- `<leader>cu` Verweise (Picker), `<leader>ch` / `<leader>cH` Inlay-Hints einfügen, `<leader>cI` Conform-Info
+- `<leader>h` Dashboard, `<leader>bO` Puffer sortieren, `<C-Pfeiltasten>` (Visual) Blockauswahl
 
 ## LazyVims eigene Doppelungen (nicht durch dich entstanden)
 
-| Funktion | Taste 1 | Taste 2 |
-|---|---|---|
-| Dateien suchen | `<leader>ff` | `<leader><space>` |
-| Puffer | `<leader>fb` | `<leader>,` |
-| Dateibaum (neo-tree) | `<leader>fe` / `<leader>fE` | `<leader>e` |
+| Funktion             | Taste 1                     | Taste 2           |
+| -------------------- | --------------------------- | ----------------- |
+| Dateien suchen       | `<leader>ff`                | `<leader><space>` |
+| Puffer               | `<leader>fb`                | `<leader>,`       |
+| Dateibaum (neo-tree) | `<leader>fe` / `<leader>fE` | `<leader>e`       |

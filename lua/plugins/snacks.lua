@@ -39,8 +39,35 @@ local function picker_visual(how)
     vim.cmd("normal! " .. how)
   end
 end
+--- <leader>tF / tH / tV: one terminal per position. Snacks identifies a terminal by cmd, cwd, env and count, so
+--- without the env marker they would all toggle the same terminal in the position it was first opened in.
 local term = function(position)
-  return function() Snacks.terminal(nil, { cwd = LazyVim.root(), win = { position = position } }) end
+  return function()
+    Snacks.terminal(nil, { cwd = LazyVim.root(), env = { KRAXLI_TERM = position }, win = { position = position } })
+  end
+end
+
+--- <leader>tf / th / tv: one shared terminal for all positions (the first one opened by these keys). Hidden:
+--- show it at the key's position; shown at that position: hide it; shown elsewhere: move it there.
+local shared ---@type snacks.win?
+local shared_term = function(position)
+  return function()
+    if not (shared and shared:buf_valid()) then
+      shared = Snacks.terminal.open(nil, { cwd = LazyVim.root(), env = { KRAXLI_TERM = "shared" }, win = { position = position } })
+      return
+    end
+    if shared:win_valid() then
+      if shared.opts.position == position then return shared:hide() end
+      shared:hide()
+    end
+    -- size like a new terminal at that position (snacks' "float" / "split" styles)
+    local float = position == "float"
+    shared.opts.position = position
+    shared.opts.width, shared.opts.height = float and 0.9 or 0.4, float and 0.9 or 0.4
+    shared.opts.wo.winbar = float and "" or "%{get(b:, 'term_title', '')}"
+    shared:show()
+    shared:focus()
+  end
 end
 
 return {
@@ -89,6 +116,7 @@ return {
       { "<leader>.", false }, -- <leader>. = set cwd (keymaps.lua)
       { "<leader>S", false }, -- <leader>S = sessions (persistence.lua)
       { "<leader>n", false }, -- <leader>n = new file (keymaps.lua)
+      { "<leader>h", function() Snacks.dashboard() end, desc = "Home screen (dashboard)" }, -- AstroNvim key
       { "<leader>bs", function() Snacks.scratch() end, desc = "Toggle Scratch Buffer" },
       { "<leader>bS", function() Snacks.scratch.select() end, desc = "Select Scratch Buffer" },
       -- find
@@ -136,9 +164,12 @@ return {
       { "<C-D>", function() Snacks.bufdelete() end, mode = "i", desc = "Delete Buffer" },
       -- terminals (<leader>t group)
       { "<leader>t", "", desc = "+terminal" },
-      { "<leader>tf", term "float", desc = "Terminal float" },
-      { "<leader>th", term "bottom", desc = "Terminal horizontal" },
-      { "<leader>tv", term "right", desc = "Terminal vertical" },
+      { "<leader>tf", shared_term "float", desc = "Terminal float (shared)" },
+      { "<leader>th", shared_term "bottom", desc = "Terminal horizontal (shared)" },
+      { "<leader>tv", shared_term "right", desc = "Terminal vertical (shared)" },
+      { "<leader>tF", term "float", desc = "Terminal float (own)" },
+      { "<leader>tH", term "bottom", desc = "Terminal horizontal (own)" },
+      { "<leader>tV", term "right", desc = "Terminal vertical (own)" },
       { "<leader>tl", function() Snacks.lazygit({ cwd = LazyVim.root.git() }) end, desc = "Lazygit" },
       {
         "<leader>tP",
@@ -150,7 +181,9 @@ return {
         end,
         desc = "ToggleTerm ipython",
       },
-      { "<C-'>", function() Snacks.terminal.toggle(nil, { cwd = LazyVim.root() }) end, mode = { "n", "t" }, desc = "Toggle terminal" },
+      -- <M-;> = the right-hand terminal of <leader>tV (replaces <C-'>; the user's terminal sends neither <C-'>
+      -- nor <C-;>, a plain ";" then triggered flash's repeat; Alt keys arrive in every terminal)
+      { "<M-;>", term "right", mode = { "n", "t" }, desc = "Toggle terminal (right)" },
     },
     init = function()
       -- q closes normal file buffers (old autocmdsX auto_bufdelete); special buffers keep LazyVim's close_with_q
@@ -188,8 +221,6 @@ return {
         { "<leader>p", group = "packages" },
         { "<leader>y", group = "yank" },
         { "<leader>z", group = "notes / text" },
-        -- the only label of <leader>l (AstroNvim's name and icon); also for lf/lI/lS without an LSP
-        { "<leader>l", group = "Language Tools", mode = { "n", "x" }, icon = require("kraxli.icons").ActiveLSP },
         { "<leader>S", group = "sessions" },
       },
     },

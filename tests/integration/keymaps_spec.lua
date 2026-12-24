@@ -23,7 +23,6 @@ describe("global keymaps", function()
     eq("<cmd>enew<cr>", m("<leader>n").rhs:lower())
     has_desc("<leader>Q", "Quit all")
     has_desc("<leader>cs", "Toggle Outline") -- quarto-aware toggle (lua/plugins/outline.lua)
-    has_desc("<leader>lS", "Symbols outline") -- same, AstroNvim key
     has_desc("<leader>uf", "%(Buffer%)")
     ok(not desc("<leader>uF"):match "%(Buffer%)", desc "<leader>uF")
     eq("<c-\\><c-n>", m("<Esc>", "t").rhs:lower())

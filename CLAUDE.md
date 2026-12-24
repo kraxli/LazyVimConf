@@ -47,7 +47,7 @@ lua/kraxli/                ported helpers (namespaced to avoid module clashes)
   term.lua                 terminal helpers on Snacks.terminal (open/toggle/send/pick)
   notes.lua                telekasten behaviour on obsidian.nvim (weekly notes, links, calendar, panel)
   grug.lua                 shared grug-far opener
-  ai_guard.lua             vim.g.kraxli_ai_ignore (user/settings.lua): files no AI client sees (copilot, sidekick, codecompanion), except the codecompanion model in vim.g.kraxli_ai_ignore_model
+  ai_guard.lua             vim.g.kraxli_ai_ignore (user/settings.lua): files no AI client sees (copilot, sidekick); vim.g.kraxli_ai_ignore_model = one allowed model, for plugins that ask model_allowed() (none now)
   inlay_hints.lua          insert LSP inlay hints into the buffer (`<leader>ch` line / `cH` buffer)
   done_items.lua           done list items (`- [x] …`) italic + faded in markdown/text/org (decoration provider)
   whichkey.lua             cursor for the which-key popup (<Down>/<C-j>/<Up>/<C-k> move, <CR>/<C-l> run, <Left>/<C-h> back)
@@ -60,7 +60,7 @@ tests/                     run.sh, harness.lua, unit/*_spec.lua (-u NONE), integ
 Plugin files: `snacks` (picker extras, terminals, spelling, image hover, `q`-close + lazygit-Esc autocmds,
 which-key groups), `bufferline`, `persistence`, `smart-splits` (+ kitty backend), `flash`, `gitsigns`,
 `trouble`, `colorscheme` (catppuccin-macchiato), `icons` (LazyVim icons = AstroNvim's), `mini` (surround/move/snippets/icons/indentscope/ai),
-`noice`, `oil`, `neo-tree`, `grug-far`, `sidekick`, `codecompanion`, `blink` (blink + copilot.lua + sources), `iron`, `r`,
+`noice`, `oil`, `neo-tree`, `grug-far`, `sidekick`, `blink` (blink + copilot.lua + sources), `iron`, `r`,
 `quarto`, `uv`, `venv-selector` (disabled), `dap`, `lsp` (lspconfig + mason), `conform`, `lint`,
 `treesitter`, `sql`, `rest` (kulala group label), `neotest`, `refactoring`, `overseer`, `outline` (quarto-aware `<leader>cs`), `org`, `obsidian`, `writing` (abolish,
 markdown-preview, img-clip, bullets, table-mode), `prose-mode`, `git` (neogit + codediff), `quickfix`
@@ -105,7 +105,6 @@ ui.{mini-indentscope, treesitter-context}, util.rest.
 |---|---|
 | `a` | AI / sidekick (`aa` Antigravity, `aC` Claude, `ac` Copilot CLI, `a<CR>` toggle, `ae` apply NES, …) |
 | `A` | neogen annotate |
-| `C` | codecompanion, mirrors `a` (`C<CR>` toggle, `Ct`/`Cv`/`Cf` add, `Ci` inline edit, …); `<C-,>` toggle (sidekick: `<C-.>`) |
 | `b` | buffers (`br`/`bl` move, `bR`/`bL` close right/left, `bs`/`bS` scratch, `b.`/`bf` picker, `bO` sort) |
 | `c`, `d`, `s`, `u`, `w`, `x` | LazyVim (code, debug, search + grug variants `sr/se/sf/sx/sS`, UI toggles, windows, lists) |
 | `D` | codediff |

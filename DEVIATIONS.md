@@ -472,29 +472,22 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   files/directories (`name` anywhere, `dir/` directory anywhere, `/abs` or `~/p` path, globs allowed).
   `lua/kraxli/ai_guard.lua` enforces it: copilot.lua `should_attach` (ghost text and, in LazyVim, NES),
   `root_dir` of the vim.lsp `copilot` config (AstroNvim NES, `<leader>al`), sidekick context (`{file}`,
-  `{this}`, `{selection}`, … fail in such a buffer; `{buffers}` leaves them out), codecompanion (buffer/file
-  context, selections, viewport, inline edits, `read_file` tool, ACP file reads), and Claude Code started by
+  `{this}`, `{selection}`, … fail in such a buffer; `{buffers}` leaves them out), and Claude Code started by
   sidekick gets `Read(…)`/`Edit(…)` deny rules via `--settings`. Not covered: other CLI agents (Copilot CLI,
   Gemini, agy) and shell commands an agent runs; a notification says when something was held back.
   The list also holds the notes vault `~/Gdrive/PKD/` (user request, 2026-12-22). Copilot (copilot.lua)
   no longer completes in markdown: LazyVim's `ai.copilot` extra enables it, now `filetypes = { markdown =
   false }` (= copilot.lua's default and AstroNvim; user request, 2026-12-22).
-  **One chosen model may see these files** (user request, 2026-12-24; codecompanion only):
-  `vim.g.kraxli_ai_ignore_model = "adapter/model"` in `lua/user/settings.lua`, e.g. `"ollama/qwen2.5-coder:7b"`
+  **One chosen model may see these files** (user request, 2026-12-24):
+  `vim.g.kraxli_ai_ignore_model = "provider/model"` in `lua/user/settings.lua`, e.g. `"ollama/qwen2.5-coder:7b"`
   (local) or `"ollama/qwen3-coder:480b-cloud"` (Ollama cloud: the files go to ollama.com); `""` (default) = no
-  model. The readers let blocked content through only for the chat of the current buffer / the inline request
-  whose adapter and model are exactly that (a new chat from a blocked buffer only if the default adapters
-  are), and every HTTP or ACP request to any other adapter/model is refused when it contains a line of such
-  content read before (e.g. after `ga` to Copilot). ACP agents never read blocked files. Copilot, sidekick and
+  model. Only codecompanion used it; the option stays for other plugins, which have to ask
+  `require("kraxli.ai_guard").model_allowed(provider, model)`. No current plugin does: Copilot, sidekick and
   Claude Code stay blocked.
 
-- **codecompanion.nvim next to sidekick** (user request, 2026-12-20; new, it was disabled in AstroNvim):
-  `lua/plugins/codecompanion.lua`. sidekick = CLI agents in a terminal (`<leader>a…`, `<C-.>`), codecompanion =
-  chat in a buffer and inline edits (`<leader>C…`, `<C-,>`), same second letter = same action: `<CR>` toggle,
-  `s` select adapter/model (new chat), `t`/`v` add line/selection, `f` add file, `p` action palette, `d` close;
-  only codecompanion: `i` inline edit, `n` new chat, `:` write a command. In the chat `q` hides (default: stop)
-  and `<C-c>` stops (default: close; unmapped in insert mode, so it leaves insert mode). Adapter = the plugin's
-  default (copilot). Completion stays with copilot.lua + blink.
+- **codecompanion.nvim removed** (user request, 2026-12-24; also in `~/.config/nvim-astro-cl`): added on
+  2026-12-20, not used. `<leader>C…` and `<C-,>` are free again; AI = sidekick (`<leader>a…`, `<C-.>`) and
+  copilot.lua + blink.
 
 - **Web-link snippet in markdown / org** (user request; new): typing `))` at the start of a word inserts
   `[text](url)` / `[[url][text]]` as a snippet (text first, then URL); visual `<leader>zL` turns the

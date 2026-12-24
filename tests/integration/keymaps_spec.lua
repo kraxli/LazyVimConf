@@ -43,18 +43,6 @@ describe("global keymaps", function()
     has_desc("<leader>aa", "Antigravity")
     has_desc("<leader>a<CR>", "Toggle AI CLI")
     has_desc("<C-.>", "Toggle AI CLI")
-    -- codecompanion mirrors sidekick's <leader>a… on <leader>C…
-    for _, mode in ipairs { "n", "i", "x", "t" } do has_desc("<C-,>", "Toggle AI chat", mode) end
-    has_desc("<leader>C<CR>", "Toggle AI chat")
-    has_desc("<leader>Cs", "adapter")
-    has_desc("<leader>Cf", "Add File")
-    has_desc("<leader>Cd", "Close AI chat")
-    for _, mode in ipairs { "n", "x" } do
-      has_desc("<leader>Ct", "AI chat", mode)
-      has_desc("<leader>Cp", "action palette", mode)
-      has_desc("<leader>Ci", "inline edit", mode)
-    end
-    has_desc("<leader>Cv", "Add Selection", "x")
     has_desc("<M-BS>", "Toggle Oil")
     has_desc("<leader>O", "Toggle Oil")
     has_desc("<BS>", "previous position")

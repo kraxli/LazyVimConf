@@ -40,37 +40,6 @@ describe("plugin smoke", function()
     eq(true, ret)
     eq(1, jumped)
   end)
-  it("codecompanion: share file / line / selection, q hides, <leader>Cd closes (no request sent)", function()
-    local function feed(k)
-      vim.api.nvim_feedkeys(vim.keycode(k), "mx", false)
-      vim.wait(100)
-    end
-    local buf = T.file("cc.lua", { "local a = 1", "local b = 2", "local c = 3" })
-    local code_win = vim.api.nvim_get_current_win()
-    local function to_line(n)
-      vim.cmd.stopinsert()
-      vim.api.nvim_set_current_win(code_win)
-      vim.api.nvim_win_set_cursor(0, { n, 0 })
-    end
-    feed "<leader>Cf"
-    local chat = require("codecompanion").last_chat()
-    ok(chat, "chat created")
-    ok(vim.iter(chat.context_items):any(function(i) return i.bufnr == buf end), "buffer shared")
-    local function chat_text() return table.concat(vim.api.nvim_buf_get_lines(chat.bufnr, 0, -1, false), "\n") end
-    to_line(3)
-    feed "<leader>Ct"
-    ok(chat_text():find("````lua\nlocal c = 3\n````", 1, true), chat_text())
-    to_line(1)
-    feed "Vj<leader>Cv"
-    ok(chat_text():find("````lua\nlocal a = 1\nlocal b = 2\n````", 1, true), chat_text())
-    vim.api.nvim_set_current_win(chat.ui.winnr) -- adding to a visible chat keeps the focus in the code window
-    eq("Stop the current request", vim.fn.maparg("<C-c>", "n", false, true).desc)
-    feed "q"
-    eq(false, chat.ui:is_visible())
-    eq(chat, require("codecompanion").last_chat())
-    feed "<leader>Cd"
-    eq(nil, require("codecompanion").last_chat())
-  end)
   it("which-key popup navigation is installed", function()
     T.load "which-key.nvim"
     ok(require("which-key.state")._kraxli_nav, "kraxli.whichkey.setup() not applied")

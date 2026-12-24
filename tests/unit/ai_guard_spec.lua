@@ -52,29 +52,21 @@ describe("kraxli.ai_guard", function()
   end)
 
   it("allows only vim.g.kraxli_ai_ignore_model", function()
-    local function adapter(name, model) return { name = name, type = "http", schema = { model = { default = model } } } end
-    for _, v in ipairs { nil, "", "  ", "ollama", "/qwen" } do
+    for _, v in ipairs { "", "  ", "ollama", "/qwen" } do
       vim.g.kraxli_ai_ignore_model = v
       ok(not g.allowed_model())
-      ok(not g.cc_adapter_allowed(adapter("ollama", "qwen2.5-coder:7b")))
+      ok(not g.model_allowed("ollama", "qwen2.5-coder:7b"))
     end
     vim.g.kraxli_ai_ignore_model = "ollama/qwen2.5-coder:7b"
-    ok(g.cc_adapter_allowed(adapter("ollama", "qwen2.5-coder:7b")))
-    ok(not g.cc_adapter_allowed(adapter("ollama", "qwen3-coder:480b-cloud")))
-    ok(not g.cc_adapter_allowed(adapter("copilot", "qwen2.5-coder:7b")))
+    ok(g.model_allowed("ollama", "qwen2.5-coder:7b"))
+    ok(not g.model_allowed("ollama", "qwen3-coder:480b-cloud"))
+    ok(not g.model_allowed("copilot", "qwen2.5-coder:7b"))
     vim.g.kraxli_ai_ignore_model = "ollama/llama3"
-    ok(g.cc_adapter_allowed(adapter("ollama", "llama3:latest")))
+    ok(g.model_allowed("ollama", "llama3:latest"))
     vim.g.kraxli_ai_ignore_model = "openai_compatible/hf.co/org/model"
-    ok(g.cc_adapter_allowed(adapter("openai_compatible", "hf.co/org/model")))
+    ok(g.model_allowed("openai_compatible", "hf.co/org/model"))
     vim.g.kraxli_ai_ignore_model = nil
-  end)
-
-  it("finds recorded blocked content in a payload", function()
-    g._forget()
-    ok(not g.contains_blocked { messages = { { content = "anything" } } })
-    g._record { "short", "customer_id = 4711-secret-value", "" }
-    ok(g.contains_blocked { messages = { { role = "user", content = "look:\n  12: customer_id = 4711-secret-value\n" } } })
-    ok(not g.contains_blocked { messages = { { content = "short" } } }) -- short lines are not recorded
-    g._forget()
+    ok(not g.model_allowed("ollama", "llama3"))
+    ok(not g.model_allowed(nil, nil))
   end)
 end)

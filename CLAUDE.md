@@ -49,7 +49,7 @@ lua/kraxli/                ported helpers (namespaced to avoid module clashes)
   grug.lua                 shared grug-far opener
   ai_guard.lua             vim.g.kraxli_ai_ignore (user/settings.lua): files no AI client sees (copilot, sidekick); vim.g.kraxli_ai_ignore_model = one allowed model, for plugins that ask model_allowed() (none now)
   inlay_hints.lua          insert LSP inlay hints into the buffer (`<leader>ch` line / `cH` buffer)
-  done_items.lua           done list items (`- [x] …`) italic + faded in markdown/text/org (decoration provider)
+  done_items.lua           done list items (`- [x] …`) italic + faded in markdown/text/org, org DONE tasks (headline + body) faded (decoration provider)
   whichkey.lua             cursor for the which-key popup (<Down>/<C-j>/<Up>/<C-k> move, <CR>/<C-l> run, <Left>/<C-h> back)
   os.lua                   OS checks
   icons.lua                AstroNvim's icon set (data; used by plugins/icons, blink, neo-tree, trouble, options)

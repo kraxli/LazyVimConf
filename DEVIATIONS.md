@@ -462,12 +462,13 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   (`<leader>oc` / `<leader>ols` still work on a selection). `]]` / `[[` already jump to references in Python
   (LazyVim's buffer-local LSP keys win over the ftplugin).
 
-- **org lists always current** (user request, 2026-12-25; same in AstroNvim, `lua/plugins/org.lua`): before
-  org.nvim collects its files (agenda views, TODO / tag / property searches, pickers), unmodified org buffers
-  whose file changed on disk are reloaded (`:checktime` per org buffer, at most every 500 ms; Neovim otherwise
-  only checks on focus changes, so a change from the other Neovim or a sync tool was missed while the file was
-  open). An open agenda view refreshes itself when entered again after an org buffer changed (sum of the org
-  buffers' changedticks). Files that are not open and change on disk while the agenda is open still need `r`.
+- **org: done tasks faded** (user request, 2026-12-25; same in AstroNvim, `lua/kraxli/done_items.lua`): a task
+  with a done keyword (`* DONE …`, also `CANCELLED` etc. from `todo_keywords` / `#+TODO:`) gets
+  `KraxliDoneHeadline` (the faded colour of done list items, italic, `nocombine`) on the headline text after
+  the keyword (title, priority cookie, tags, links) and on its body up to the next headline. Keywords keep
+  their colours: the TODO keyword, planning keywords (`CLOSED:`, `SCHEDULED:`, `DEADLINE:`, `CREATED:`), drawer /
+  property names, list bullets and checkboxes. Sub-headlines have their own state. org.nvim's own
+  `fontify_done_headline` only set the `Comment` colour on the title.
 
 - **org lists always current** (user request, 2026-12-25; same in AstroNvim, `lua/plugins/org.lua`): before
   org.nvim collects its files (agenda views, TODO / tag / property searches, pickers), unmodified org buffers

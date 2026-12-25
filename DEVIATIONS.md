@@ -462,6 +462,11 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   (`<leader>oc` / `<leader>ols` still work on a selection). `]]` / `[[` already jump to references in Python
   (LazyVim's buffer-local LSP keys win over the ftplugin).
 
+- **org pickers on `<leader>o…`** (user request, 2026-12-25; same in AstroNvim; org.nvim maps none of its
+  pickers by default; snacks picker, jumps to the choice): `<leader>of` headlines of all agenda files
+  (`pick_headline_all`), `oF` headlines of this file (org buffers), `od` today's agenda, `oN` open TODOs,
+  `oG` a tag, then its headlines. org.nvim's deadline key moves from `<leader>od` to `<leader>oD`.
+
 - **org: done tasks faded** (user request, 2026-12-25; same in AstroNvim, `lua/kraxli/done_items.lua`): a task
   with a done keyword (`* DONE …`, also `CANCELLED` etc. from `todo_keywords` / `#+TODO:`) gets
   `KraxliDoneHeadline` (the faded colour of done list items, italic, `nocombine`) on the headline text after

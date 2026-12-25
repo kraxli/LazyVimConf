@@ -318,9 +318,20 @@ return {
       -- <leader>oo (open gtd-actions) also works inside org files
       mappings = {
         prefix = prefix,
+        -- org.nvim's pickers (no default keys; user request): <leader>of headlines of all agenda files (title,
+        -- TODO state, tags, file), od today's agenda (deadline: oD), oN open TODOs, oG a tag then its headlines;
+        -- oF headlines of this file (org buffers)
+        global = {
+          pick_headline_all = prefix .. "f",
+          pick_agenda = prefix .. "d",
+          pick_todo = prefix .. "N",
+          pick_tag = prefix .. "G",
+        },
         -- column_view: replaced by the <leader>oC toggle (FileType autocmd in init)
         -- babel <leader>ob… -> <leader>oB…; <leader>ob = cycle TODO state (as cit) (user request)
         org = vim.tbl_extend("force", babel_keys(), {
+          pick_headline = prefix .. "F",
+          deadline = prefix .. "D", -- (org.nvim: <prefix>d, now today's agenda)
           open_at_point = { "<CR>", "gx" },
           column_view = false,
           todo_next = { "cit", prefix .. "b" },

@@ -35,7 +35,7 @@ All three are now added (2026-12-23):
 | `[r` / `]r` | Previous / next reference | **added**, same keys (also `[[` / `]]`) |
 | Insert `<C-s>` | Signature help | **added**, same key (also `<C-k>`) |
 | Visual `<Tab>` / `<S-Tab>` | Indent, selection kept | **added**, same keys (visual only) |
-| `<F7>`, insert `<C-'>` | Terminal | `<F7>` **not added: taken** in normal mode (Debugger stop); `<C-/>` (bottom), `<M-;>` (right; replaced `<C-'>`), normal / terminal |
+| `<F7>`, insert `<C-'>` | Terminal | **`<F7>` added** (2026-12-25; normal, insert, terminal; debugger stop moved to `<S-F5>` only); `<C-/>` (bottom), `<M-;>` (right; replaced `<C-'>`) |
 | `<leader>f'` `fO` `fa` `fh` `fl` `fm` `fu` `f<CR>` | Marks, old files (cwd), config files, help, lines, man pages, undo, resume | `sm`, `fR`, `fC`, `sh`, `f/`, `sM`, `su`, `fx` |
 | `<leader>gc` / `gC` `gt` `gT` `go` | Commits (repo / file), status, stash, browse | `gl` / `gf`, `gs`, `gS`, `gB` |
 | `<leader>pa` `pi` `pM` `pU` `ps` | Package updates | `pS`, `pu`, `pm` |

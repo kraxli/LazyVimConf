@@ -135,7 +135,6 @@ return {
       { "<leader>fo", function() Snacks.picker.smart() end, desc = "Find buffers/recent/files" },
       { "<leader>ft", function() require("kraxli.term").pick() end, desc = "Terminals" },
       { "<leader>fS", function() Snacks.picker.colorschemes() end, desc = "Colorschemes" },
-      { "<leader>b.", function() Snacks.picker.buffers() end, desc = "Buffers list" },
       { "<leader>bf", function() Snacks.picker.buffers() end, desc = "Buffers list" },
       -- spelling
       { "z=", spell, desc = "Spell suggestions" },
@@ -170,7 +169,6 @@ return {
       { "<leader>tF", term "float", desc = "Terminal float (own)" },
       { "<leader>tH", term "bottom", desc = "Terminal horizontal (own)" },
       { "<leader>tV", term "right", desc = "Terminal vertical (own)" },
-      { "<leader>tl", function() Snacks.lazygit({ cwd = LazyVim.root.git() }) end, desc = "Lazygit" },
       {
         "<leader>tP",
         function()
@@ -184,6 +182,9 @@ return {
       -- <M-;> = the right-hand terminal of <leader>tV (replaces <C-'>; the user's terminal sends neither <C-'>
       -- nor <C-;>, a plain ";" then triggered flash's repeat; Alt keys arrive in every terminal)
       { "<M-;>", term "right", mode = { "n", "t" }, desc = "Toggle terminal (right)" },
+      -- <F7> = LazyVim's <C-/> (terminal at the root dir, bottom; AstroNvim's key; debugger stop: <S-F5>)
+      { "<F7>", function() Snacks.terminal(nil, { cwd = LazyVim.root() }) end, mode = { "n", "i" }, desc = "Terminal (Root Dir)" },
+      { "<F7>", "<cmd>close<cr>", mode = "t", desc = "Hide Terminal" },
     },
     init = function()
       -- q closes normal file buffers (old autocmdsX auto_bufdelete); special buffers keep LazyVim's close_with_q

@@ -86,7 +86,7 @@ ui.{mini-indentscope, treesitter-context}, util.rest.
   mini.diff), ruff only for Python format/imports (+ basedpyright), marksman only for markdown
   (`markdown_oxide` disabled), uv.nvim for venvs (venv-selector disabled), markdown-preview only (no
   render-markdown/glow/markmap), quicker only (no bqf; `-`/`|` split keys in qf), LazyVim commenting.
-- **Git:** lazygit with all LazyVim keys (`<leader>gg`/`gG`, `<leader>tl`), Neogit on
+- **Git:** lazygit with all LazyVim keys (`<leader>gg`/`gG`), Neogit on
   `<leader>gN`/`<S-Tab>`/`<leader>gn`, codediff `<leader>D…`, snacks gh pickers `<leader>gi/gI/gp/gP`.
 - **Notes:** obsidian.nvim configured like the old telekasten (vault `vim.g.dirPkd`, `daily/`, `weekly/`,
   `templates/telekasten_base.md`, `img/`, `%Y%m%d-title` names, plain `[[path]]` links, no frontmatter/UI,
@@ -105,7 +105,7 @@ ui.{mini-indentscope, treesitter-context}, util.rest.
 |---|---|
 | `a` | AI / sidekick (`aa` Antigravity, `aC` Claude, `ac` Copilot CLI, `a<CR>` toggle, `ae` apply NES, …) |
 | `A` | neogen annotate |
-| `b` | buffers (`br`/`bl` move, `bR`/`bL` close right/left, `bs`/`bS` scratch, `b.`/`bf` picker, `bO` sort) |
+| `b` | buffers (`br`/`bl` move, `bR`/`bL` close right/left, `bs`/`bS` scratch, `bf` picker, `bO` sort) |
 | `c`, `d`, `s`, `u`, `w`, `x` | LazyVim (code, debug, search + grug variants `sr/se/sf/sx/sS`, UI toggles, windows, lists) |
 | `D` | codediff |
 | `e` / `E` | neo-tree / toggle focus |

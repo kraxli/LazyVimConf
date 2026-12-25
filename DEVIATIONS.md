@@ -27,7 +27,7 @@ Legend:
 | `<leader>n` | new file | notification history | new file (old); notification history → `<leader>fn` (AstroNvim default key for notifications) | Moved |
 | `<leader>fn` | notifications | new file | notification history | LazyVim override |
 | `<leader>ft` | terminal list | terminal (root dir) | terminal list (old); root terminal on `<leader>tf` | LazyVim override |
-| `<leader>t*` | terminals (`tf`/`th`/`tv`/`tl`/`tp`/`tP`) | neotest (test.core) | terminals (old) | LazyVim override |
+| `<leader>t*` | terminals (`tf`/`th`/`tv`/`tp`/`tP`; `tl` lazygit removed 2026-12-25, = `<leader>gg`) | neotest (test.core) | terminals (old) | LazyVim override |
 | neotest keys | `<leader>T*` | `<leader>t*` | `<leader>T*` (old layout: `Tt` nearest, `Tf` file, `Tp` project, …). LazyVim-only actions (attach, run last, stop, watch) not mapped | Moved |
 | `<leader>r*` | REPL prefix (iron / R / quarto) | refactoring.nvim | REPL (old); refactoring → `<leader>R*` | Moved |
 | `<leader>o*` | orgmode prefix | overseer (`ow`, `oo`, `ot`) | orgmode (old); overseer on `<leader>m*` (old) | LazyVim override |
@@ -54,7 +54,7 @@ Legend:
 | `<leader>xq` / `<leader>xl` | quicker.nvim toggle | native qf/loclist toggle | quicker.nvim (old) | LazyVim override |
 | `<leader>zt` | bullets/utils checkbox (and also telekasten toggle_todo, same key) | — | utils checkbox only. The old effective behaviour after a markdown file had loaded bullets; telekasten toggle stays on `<c-space>` | Fixed (duplicate removed) |
 | `<leader>zB` | `utils.show_backlinks()` (function doesn't exist, so broken) | — | kept; `show_backlinks()` now implemented (telekasten backlinks) | Fixed |
-| `<F7>` | dap terminate (user) **and** AstroNvim terminal toggle | — | dap terminate (the old effective mapping); terminal toggle on `<C-'>` / `<C-/>` | Changed |
+| `<F7>` | dap terminate (user) **and** AstroNvim terminal toggle | — | terminal toggle in normal / insert / terminal mode (= `<C-/>`, terminal at the root dir; user decision 2026-12-25, same in AstroNvim); dap terminate on `<S-F5>` | Changed |
 | `X` | astrocoreX sets `:x<CR>`, then raw.lua sets `<nop>` (loads later and wins) | — | `<nop>`, the old *effective* behaviour. **Open question:** if `:x` was intended, change it in keymaps.lua | Changed? |
 | `q` in special buffers (help, qf, man, …) | `:quit!` | close window + delete buffer (`lazyvim_close_with_q`) | LazyVim's close_with_q (equivalent result, not duplicated). `C` and `<C-q>` extras kept | Changed (minor) |
 
@@ -245,7 +245,7 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   directory nvim was started in.
 
 - **Git tools (user decision):** lazygit keeps all LazyVim keys (`<leader>gg` root, `<leader>gG` cwd) plus
-  `<leader>tl`; Neogit stays for status/commit on `<leader>gN` / `<S-Tab>` / `<leader>gn`; codediff, gitsigns
+  (`<leader>tl` removed 2026-12-25, user request); Neogit stays for status/commit on `<leader>gN` / `<S-Tab>` / `<leader>gn`; codediff, gitsigns
   and the snacks gh pickers (`<leader>gi/gI/gp/gP`) stay. The `util.gh` extra (gh.nvim + litee,
   `<leader>G…`) is removed: not in the old config and duplicates the snacks gh pickers.
 
@@ -451,8 +451,16 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   `[[` / `]]`), insert `<C-s>` signature help (= `<C-k>`; normal `<C-s>` stays unmapped), visual `<Tab>` /
   `<S-Tab>` indent / unindent keeping the selection (visual only; snippet jumps in select mode keep `<Tab>`),
   `<leader>bO` sort buffers (picks extension / directory / relative directory / buffer number / tabs; AstroNvim
-  had `<leader>bs…`). Not added because taken: `<leader>w` (LazyVim's window group) and `<F7>` (normal mode:
-  Debugger stop).
+  had `<leader>bs…`). Not added because taken: `<leader>w` (LazyVim's window group); `<F7>` was taken by Debugger stop and
+  became the terminal key on 2026-12-25 (see below).
+
+- **Alias keys removed, `<F7>` terminal, visual `<C-c>`** (user request, 2026-12-25; same in AstroNvim):
+  REPL / R aliases `<leader>rT` (= `rR`), `<leader>ru` / `rxc` / `rxu` (= `rC`), `<leader>roh` / `rot` (= `rh` /
+  `rt`), buffer list `<leader>b.` (= `bf`), lazygit `<leader>tl` (= `gg`) are gone. `<F7>` = `<C-/>` (terminal at
+  the root dir; hides it in terminal mode); Debugger stop only on `<S-F5>`. org.nvim's Emacs keys `<C-c>c` /
+  `<C-c>l` are dropped in visual mode after its setup, so visual `<C-c>` (yank) no longer waits `timeoutlen`
+  (`<leader>oc` / `<leader>ols` still work on a selection). `]]` / `[[` already jump to references in Python
+  (LazyVim's buffer-local LSP keys win over the ftplugin).
 
 - **Yank history** (user request, 2026-12-22; same in `~/.config/nvim-astro-cl`, new in both): yanky.nvim
   only as history (`lua/plugins/yanky.lua`): the last 100 yanks, kept across restarts (shada), also text

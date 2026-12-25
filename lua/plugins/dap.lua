@@ -8,7 +8,6 @@ return {
   keys = {
     { "<F5>", function() dap().continue() end, desc = "Debugger: Start" },
     { "<F6>", function() dap().pause() end, desc = "Debugger: Pause" },
-    { "<F7>", function() dap().terminate() end, desc = "Debugger: Stop" },
     { "<S-F5>", function() dap().terminate() end, desc = "Debugger: Stop" },
     { "<C-F5>", function() dap().restart_frame() end, desc = "Debugger: Restart" },
     { "<F8>", function() dap().toggle_breakpoint() end, desc = "Toggle Breakpoint" },

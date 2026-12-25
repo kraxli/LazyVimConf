@@ -235,6 +235,11 @@ return {
       return unpack(res, 2)
     end
     require("org").setup(opts)
+    -- visual <C-c> = yank: org's Emacs keys <C-c>c / <C-c>l in visual mode made it wait 'timeoutlen'
+    -- (capture / store link of a selection: <leader>oc / <leader>ols)
+    for _, lhs in ipairs { "<C-c>c", "<C-c>l" } do
+      pcall(vim.keymap.del, "x", lhs)
+    end
   end,
   opts = function()
     return {

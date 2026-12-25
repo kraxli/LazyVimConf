@@ -462,6 +462,13 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   (`<leader>oc` / `<leader>ols` still work on a selection). `]]` / `[[` already jump to references in Python
   (LazyVim's buffer-local LSP keys win over the ftplugin).
 
+- **org lists always current** (user request, 2026-12-25; same in AstroNvim, `lua/plugins/org.lua`): before
+  org.nvim collects its files (agenda views, TODO / tag / property searches, pickers), unmodified org buffers
+  whose file changed on disk are reloaded (`:checktime` per org buffer, at most every 500 ms; Neovim otherwise
+  only checks on focus changes, so a change from the other Neovim or a sync tool was missed while the file was
+  open). An open agenda view refreshes itself when entered again after an org buffer changed (sum of the org
+  buffers' changedticks). Files that are not open and change on disk while the agenda is open still need `r`.
+
 - **Yank history** (user request, 2026-12-22; same in `~/.config/nvim-astro-cl`, new in both): yanky.nvim
   only as history (`lua/plugins/yanky.lua`): the last 100 yanks, kept across restarts (shada), also text
   copied outside Neovim; `<leader>fy` opens them in the snacks picker. Unlike LazyVim's `coding.yanky` extra,

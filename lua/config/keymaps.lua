@@ -70,6 +70,11 @@ map("x", "zi", '"zc_<C-r>z_<Esc>', { desc = "Italic selection" })
 
 -- visual / insert -------------------------------------------------------------------------
 map({ "v", "x" }, "<C-c>", "y", { desc = "Yank" })
+-- <C-§> toggles comments like VS Code's Ctrl+/ (Swiss German keyboard; Neovim's gc, so every filetype;
+-- the selection stays; same in AstroNvim). Only arrives if the terminal sends Ctrl+§ as its own key.
+map("n", "<C-§>", "gcc", { remap = true, desc = "Toggle comment" })
+map("x", "<C-§>", "gcgv", { remap = true, desc = "Toggle comment (keep selection)" })
+map("i", "<C-§>", "<C-o>gcc", { remap = true, desc = "Toggle comment" })
 -- AstroNvim keys (user request): indent the selection and keep it (visual only, not select mode, so
 -- snippet jumps on <Tab> stay); <C-arrows> switch to block selection and extend it
 map("x", "<Tab>", ">gv", { desc = "Indent line" })

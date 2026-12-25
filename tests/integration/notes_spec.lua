@@ -43,7 +43,7 @@ describe("obsidian.nvim configured like telekasten", function()
     for lhs, pat in pairs {
       ["<leader>zff"] = "Find note",
       ["<leader>zfd"] = "daily",
-      ["<leader>zT"] = "today",
+      ["<leader>zT"] = "Mark task",
       ["<leader>zW"] = "this week",
       ["<leader>zn"] = "New note",
       ["<leader>zB"] = "back links",

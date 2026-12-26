@@ -462,6 +462,16 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   (`<leader>oc` / `<leader>ols` still work on a selection). `]]` / `[[` already jump to references in Python
   (LazyVim's buffer-local LSP keys win over the ftplugin).
 
+- **org: project states, `*.org` agenda files, refile everywhere** (user request, 2026-12-26; same in
+  AstroNvim, `lua/plugins/org.lua` opts): `todo_keywords = { "TODO(t) | DONE(d)", "NEXT(n) WAITING(w) | CANCELLED(c)" }`
+  (was org.nvim's `TODO | DONE`; no forced notes); two sets so that the next-state keys (`cit`, `<S-Right>`)
+  go TODO → DONE first, then NEXT → WAITING → CANCELLED → none. Agenda files are `<vault>/**/*.org` (Windows
+  `<vault>/org/**/*.org`; was every file), so archives (`*.org_archive`) are out of the agenda, TODO lists and
+  tag searches; `agenda.text_search_extra_files = { "agenda-archives" }` keeps them in the text search.
+  `refile = { max_level = 3, use_outline_path = "file", outline_path_complete_in_steps = false,
+  allow_creating_parent_nodes = "confirm" }`: `<leader>or` offers the headings up to level 3 of all agenda
+  files and the current file (was: level-1 headings of the current file). Guide: `ORG_GUIDE.md`.
+
 - **org: no error when an org buffer is wiped out** (bug fix, 2026-12-25; same in AstroNvim,
   `lua/plugins/org.lua` init): deleting an open `.org` file in neo-tree (or `:bwipeout`) raised "Conceal provider
   is not enabled" from org.nvim's BufWipeout handler, because the buffer's conceal provider was already off.

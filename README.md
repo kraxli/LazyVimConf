@@ -32,3 +32,20 @@ Or merge upstream changes from LazyVimStarter into your local repository:
 ```sh
   git clone https://github.com/<git_user>/<your_local_nvim_repo.git>  ~/.config/nvim/lua/user
 ```
+
+## Org files: deleting a task
+
+Put the cursor on the task's heading line (or anywhere inside the task), then:
+
+| Key | Deletes | Use when |
+|---|---|---|
+| `dar` | the task with its text **and all its sub-tasks** | the normal way |
+| `dah` | only the task's own heading and text; sub-tasks stay | you want to keep the sub-tasks |
+| `<leader>ohd` | the same as `dar`; paste it elsewhere with `<leader>ohp` | moving a task by hand |
+
+`dar` and `dah` are ordinary Vim deletes: `u` undoes them, `p` pastes the task again.
+
+To keep a record instead of deleting:
+
+- `<leader>o$` moves the task to the archive file.
+- `<leader>ohA` adds the `ARCHIVE` tag: the task stays folded and is left out of searches.

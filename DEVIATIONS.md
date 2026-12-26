@@ -462,6 +462,12 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   (`<leader>oc` / `<leader>ols` still work on a selection). `]]` / `[[` already jump to references in Python
   (LazyVim's buffer-local LSP keys win over the ftplugin).
 
+- **org: no error when an org buffer is wiped out** (bug fix, 2026-12-25; same in AstroNvim,
+  `lua/plugins/org.lua` init): deleting an open `.org` file in neo-tree (or `:bwipeout`) raised "Conceal provider
+  is not enabled" from org.nvim's BufWipeout handler, because the buffer's conceal provider was already off.
+  `vim.api.nvim__buf_set_conceal_provider` is wrapped (before org.nvim loads) so that switching an already-off
+  provider off is ignored; every other error still shows.
+
 - **org pickers on `<leader>o…`** (user request, 2026-12-25; same in AstroNvim; org.nvim maps none of its
   pickers by default; snacks picker, jumps to the choice): `<leader>of` headlines of all agenda files
   (`pick_headline_all`), `oF` headlines of this file (org buffers), `od` today's agenda, `oN` open TODOs,

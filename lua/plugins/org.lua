@@ -101,6 +101,19 @@ local function babel_keys()
   return out
 end
 
+--- org's table keys <prefix>T… on <prefix>|… and <prefix>7… (`|` = AltGr+7 on a Swiss keyboard; user request,
+--- 2026-12-27): <prefix>T is "previous TODO state", which made every <prefix>T wait 'timeoutlen'
+local function table_keys()
+  local out = {}
+  for name, lhs in pairs(require("org.config.mappings").mappings.org) do
+    if type(lhs) == "string" and lhs:find("^<prefix>T") then
+      local rest = lhs:sub(#"<prefix>T" + 1)
+      out[name] = { "<prefix>|" .. rest, "<prefix>7" .. rest }
+    end
+  end
+  return out
+end
+
 --- What new headings (M-RET, <C-CR>, subheadings, …) and the capture task template `t` get (user decision)
 local new_entry = {
   created = true, -- CREATED: [now]
@@ -237,9 +250,15 @@ return {
       if not (ok and wk.add) then return register(...) end
       local add = wk.add
       wk.add = function(spec, ...)
+        local extra = {}
         for _, s in ipairs(spec) do
           if s[1] == prefix .. "b" and s.group == "babel" then s[1] = prefix .. "B" end
+          if s[1] == prefix .. "T" and s.group == "table" then
+            s[1] = prefix .. "|"
+            extra[#extra + 1] = vim.tbl_extend("force", s, { prefix .. "7" })
+          end
         end
+        vim.list_extend(spec, extra)
         return add(spec, ...)
       end
       local res = { pcall(register, ...) }
@@ -360,12 +379,16 @@ return {
         },
         -- column_view: replaced by the <leader>oC toggle (FileType autocmd in init)
         -- babel <leader>ob… -> <leader>oB…; <leader>ob = cycle TODO state (as cit) (user request)
-        org = vim.tbl_extend("force", babel_keys(), {
+        -- AstroNvim's keys too (user request, 2026-12-27): <leader>ot / oT next / previous TODO state (so set
+        -- tags moves to <leader>o:), <leader>oO open link; LazyVim's cit / ciT / <CR> / gx stay
+        org = vim.tbl_extend("force", babel_keys(), table_keys(), {
           pick_headline = prefix .. "F",
           deadline = prefix .. "D", -- (org.nvim: <prefix>d, now today's agenda)
-          open_at_point = { "<CR>", "gx" },
+          open_at_point = { "<CR>", "gx", prefix .. "O" },
           column_view = false,
-          todo_next = { "cit", prefix .. "b" },
+          todo_next = { "cit", prefix .. "t", prefix .. "b" },
+          todo_prev = { "ciT", prefix .. "T" },
+          set_tags = prefix .. ":",
         }),
       },
     }

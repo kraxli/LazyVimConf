@@ -462,6 +462,12 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   (`<leader>oc` / `<leader>ols` still work on a selection). `]]` / `[[` already jump to references in Python
   (LazyVim's buffer-local LSP keys win over the ftplugin).
 
+- **org: same TODO / tag / link / table keys in both configs** (user request, 2026-12-27; same in AstroNvim):
+  AstroNvim's `<leader>ot` / `<leader>oT` (next / previous TODO state) and `<leader>oO` (open link) are added
+  next to org.nvim's `cit` / `ciT` / `<CR>` / `gx` (which AstroNvim now has too); set tags moves from
+  `<leader>ot` to `<leader>o:`. org's table keys `<leader>oT…` move to `<leader>o|…` and `<leader>o7…` (`|` =
+  AltGr+7), so `<leader>oT` no longer waits for a table key; the which-key "table" group is shown on both.
+
 - **org: project states, `*.org` agenda files, refile everywhere** (user request, 2026-12-26; same in
   AstroNvim, `lua/plugins/org.lua` opts): `todo_keywords = { "TODO(t) | DONE(d)", "NEXT(n) WAITING(w) | CANCELLED(c)" }`
   (was org.nvim's `TODO | DONE`; no forced notes); two sets so that the next-state keys (`cit`, `<S-Right>`)

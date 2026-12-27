@@ -161,7 +161,11 @@ describe("buffer-local keymaps", function()
   it("org: default keymaps, global <leader>oo kept, no buffer-local prefix clashes", function()
     local buf = T.file("a.org", { "* TODO test", "- item" })
     vim.wait(1000, function() return vim.fn.maparg("<leader>os", "n", false, true).buffer == 1 end)
-    has_desc("<leader>ot", "Set tags")
+    -- AstroNvim's keys (user request): <leader>ot / oT TODO state, <leader>o: tags, <leader>oO open link
+    has_desc("<leader>o:", "Set tags")
+    has_desc("<leader>ot", "Next TODO")
+    has_desc("<leader>oT", "Previous TODO")
+    has_desc("<leader>oO", "Open link")
     has_desc("cit", "Next TODO")
     -- user request: <leader>ob = next TODO state, babel moved to <leader>oB…
     has_desc("<leader>ob", "Next TODO")
@@ -170,7 +174,6 @@ describe("buffer-local keymaps", function()
     eq(true, vim.tbl_isempty(m("<leader>obe", "n", buf)))
     has_desc("<CR>", "Open link")
     has_desc("<leader>oo", "gtd%-actions") -- global, not shadowed
-    eq(true, vim.tbl_isempty(m("<leader>oO", "n", buf)))
     -- buffer-local maps that are a strict prefix of another buffer-local or global map
     local all = {}
     for _, k in ipairs(vim.api.nvim_get_keymap "n") do all[vim.keycode(k.lhs)] = k end

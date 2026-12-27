@@ -15,10 +15,10 @@ return {
       custom_highlights = function(colors)
         return {
           LspInlayHint = { style = { "italic" } },
-          ["@parameter"] = { style = {} },
+          ["@variable.parameter"] = { style = {} },
           ["@type.builtin"] = { style = {} },
-          ["@namespace"] = { style = {} },
-          ["@text.uri"] = { style = { "underline" } },
+          ["@module"] = { style = {} },
+          ["@markup.link.url"] = { style = { "underline" } },
           ["@tag.attribute"] = { style = {} },
           ["@tag.attribute.tsx"] = { style = {} },
           CursorLineFold = { link = "CursorLineNr" },

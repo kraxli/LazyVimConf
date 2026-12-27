@@ -63,7 +63,7 @@ local function org_list_keys(buf)
     end
     if exit_empty_item(list_content(), true) then return end
     org_return()
-  end, { buffer = buf, silent = true, desc = "Continue Org list or exit empty item" })
+  end, { buf = buf, silent = true, desc = "Continue Org list or exit empty item" })
   vim.keymap.set("n", "o", function()
     local content = list_content()
     if is_task_line() then
@@ -75,7 +75,7 @@ local function org_list_keys(buf)
     else
       vim.api.nvim_feedkeys("o", "n", false)
     end
-  end, { buffer = buf, silent = true, desc = "Open line or continue Org list" })
+  end, { buf = buf, silent = true, desc = "Open line or continue Org list" })
 end
 
 --- Toggle org.nvim's column view (its own <prefix>C only opens / redraws it; `q` closes it):
@@ -236,7 +236,7 @@ return {
       pattern = "org",
       desc = "<leader>oC toggles the org column view",
       callback = function(args)
-        vim.keymap.set("n", prefix .. "C", toggle_column_view, { buffer = args.buf, desc = "Toggle column view" })
+        vim.keymap.set("n", prefix .. "C", toggle_column_view, { buf = args.buf, desc = "Toggle column view" })
       end,
     })
   end,

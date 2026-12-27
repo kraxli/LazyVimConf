@@ -483,6 +483,14 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   allow_creating_parent_nodes = "confirm" }`: `<leader>or` offers the headings up to level 3 of all agenda
   files and the current file (was: level-1 headings of the current file). Guide: `ORG_GUIDE.md`.
 
+- **Neovim 0.13 / plugin updates from the AstroNvim v7 merge** (user request, 2026-12-27; Micah's commits in
+  `~/.config/nvim-astro-cl`): `after/lsp/taplo.lua` puts the schema catalog under `settings` (it was ignored, so
+  TOML files had no schema validation); catppuccin overrides use the current treesitter groups
+  (`@variable.parameter`, `@module`, `@markup.link.url` instead of `@parameter`, `@namespace`, `@text.uri`, which
+  no longer exist); smart-splits from its new repository `smart-splits-nvim/smart-splits.nvim`; kitty-scrollback
+  also loads on `:KittyScrollbackGenerateCommandLineEditing`; `buf =` instead of the deprecated `buffer =` in
+  `vim.keymap.set` / `vim.keymap.del` options; `vim.uv` instead of `vim.loop` in the lazy.nvim bootstrap.
+
 - **org: no error when an org buffer is wiped out** (bug fix, 2026-12-25; same in AstroNvim,
   `lua/plugins/org.lua` init): deleting an open `.org` file in neo-tree (or `:bwipeout`) raised "Conceal provider
   is not enabled" from org.nvim's BufWipeout handler, because the buffer's conceal provider was already off.

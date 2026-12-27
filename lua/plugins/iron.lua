@@ -10,7 +10,7 @@ local function set_buffer_keys(buf)
   local is_quarto = vim.bo[buf].filetype == "quarto"
   local function map(mode, lhs, rhs, desc)
     if is_quarto and quarto_owned[lhs] then return end -- quarto runner keys (quarto.lua) win in quarto buffers
-    vim.keymap.set(mode, prefix .. lhs, rhs, { buffer = buf, desc = desc })
+    vim.keymap.set(mode, prefix .. lhs, rhs, { buf = buf, desc = desc })
   end
   local core = function() return require "iron.core" end
   local send_raw = function(s) return function() require("iron").core.send(nil, s) end end

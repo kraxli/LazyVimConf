@@ -179,7 +179,7 @@ return {
         pattern = { "rmd", "rnoweb" },
         callback = function()
           keymap_modes({ "n" }, "<Plug>RSendChunk", prefix .. "C", { desc = "Send chunk" })
-          vim.keymap.set({ "n", "v" }, prefix .. "c", "<Plug>RDSendChunk", { buffer = true, desc = "Send chunk & down" })
+          vim.keymap.set({ "n", "v" }, prefix .. "c", "<Plug>RDSendChunk", { buf = true, desc = "Send chunk & down" })
           keymap_modes({ "n" }, "<Plug>RNextRChunk", prefix .. "gn", { desc = "Next chunk" })
           keymap_modes({ "n" }, "<Plug>RPreviousRChunk", prefix .. "gN", { desc = "Previous chunk" })
           keymap_modes({ "n" }, "<Plug>RSendChunkFH", prefix .. "xu", { desc = "Run chunks above" })

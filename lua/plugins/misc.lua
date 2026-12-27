@@ -3,7 +3,7 @@ return {
   { "OXY2DEV/helpview.nvim", ft = "help", opts = { preview = { icon_provider = "mini" } } },
   {
     "mikesmithgh/kitty-scrollback.nvim",
-    cmd = { "KittyScrollbackGenerateKittens", "KittyScrollbackCheckHealth" },
+    cmd = { "KittyScrollbackGenerateKittens", "KittyScrollbackCheckHealth", "KittyScrollbackGenerateCommandLineEditing" },
     event = "User KittyScrollbackLaunch",
     opts = {},
   },

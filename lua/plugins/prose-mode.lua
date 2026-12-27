@@ -1,11 +1,11 @@
 -- prose mode with vim-pencil (old prose_mode.lua)
 local function set_prose_maps(on)
   if on then
-    vim.keymap.set("n", "z+", "[s1z=", { buffer = true, desc = "Fix spelling with top correction" })
+    vim.keymap.set("n", "z+", "[s1z=", { buf = true, desc = "Fix spelling with top correction" })
     vim.cmd "inoreabbrev <buffer> -- –"
     vim.cmd "inoreabbrev <buffer> --- —"
   else
-    pcall(vim.keymap.del, "n", "z+", { buffer = true })
+    pcall(vim.keymap.del, "n", "z+", { buf = true })
     pcall(vim.cmd, "iunabbrev <buffer> --")
     pcall(vim.cmd, "iunabbrev <buffer> ---")
   end

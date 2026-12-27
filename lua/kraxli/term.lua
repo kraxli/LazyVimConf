@@ -84,9 +84,9 @@ function M.double_esc(buf, ms)
     end
     timer:start(ms or 200, 0, function() end)
     return "<Esc>"
-  end, { buffer = buf, expr = true, nowait = true, desc = "<Esc> to the app, <Esc><Esc> normal mode" })
+  end, { buf = buf, expr = true, nowait = true, desc = "<Esc> to the app, <Esc><Esc> normal mode" })
   -- two very fast <Esc> can arrive as one <M-Esc> key
-  vim.keymap.set("t", "<M-Esc>", "<C-\\><C-n>", { buffer = buf, desc = "Terminal normal mode" })
+  vim.keymap.set("t", "<M-Esc>", "<C-\\><C-n>", { buf = buf, desc = "Terminal normal mode" })
   vim.api.nvim_create_autocmd("BufWipeout", {
     buffer = buf,
     once = true,

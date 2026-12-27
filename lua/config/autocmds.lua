@@ -29,17 +29,17 @@ autocmd("FileType", {
   pattern = { "qf", "help", "man", "rdoc", "OverseerOutput" },
   desc = "C / <C-q> close special buffers",
   callback = function(ev)
-    vim.keymap.set("n", "C", "<cmd>bd!<CR>", { buffer = ev.buf, desc = "Terminate" })
-    vim.keymap.set("n", "<C-q>", "<cmd>quit!<CR>", { buffer = ev.buf, desc = "Close" })
-    vim.keymap.set("i", "<C-q>", "<esc><cmd>quit!<CR>", { buffer = ev.buf, desc = "Close" })
+    vim.keymap.set("n", "C", "<cmd>bd!<CR>", { buf = ev.buf, desc = "Terminate" })
+    vim.keymap.set("n", "<C-q>", "<cmd>quit!<CR>", { buf = ev.buf, desc = "Close" })
+    vim.keymap.set("i", "<C-q>", "<esc><cmd>quit!<CR>", { buf = ev.buf, desc = "Close" })
   end,
 })
 autocmd("TermOpen", {
   group = augroup "term_close",
   desc = "C / <C-q> close terminal buffers",
   callback = function(ev)
-    vim.keymap.set("n", "C", "<cmd>bd!<CR>", { buffer = ev.buf, desc = "Terminate" })
-    vim.keymap.set("n", "<C-q>", "<cmd>quit!<CR>", { buffer = ev.buf, desc = "Close terminal" })
+    vim.keymap.set("n", "C", "<cmd>bd!<CR>", { buf = ev.buf, desc = "Terminate" })
+    vim.keymap.set("n", "<C-q>", "<cmd>quit!<CR>", { buf = ev.buf, desc = "Close terminal" })
   end,
 })
 
@@ -66,8 +66,8 @@ autocmd("FileType", {
     for name, ext in pairs { Pandoc2Docx = "docx", Pandoc2Html = "html", Pandoc2Pdf = "pdf" } do
       vim.api.nvim_buf_create_user_command(ev.buf, name, function() utils().pandoc2(ext) end, { desc = "pandoc → " .. ext })
     end
-    vim.keymap.set("n", "<leader>zh", function() require("kraxli.markdown").header_promote() end, { buffer = ev.buf, desc = "Header promote" })
-    vim.keymap.set("n", "<leader>zH", function() require("kraxli.markdown").header_demote() end, { buffer = ev.buf, desc = "Header demote" })
+    vim.keymap.set("n", "<leader>zh", function() require("kraxli.markdown").header_promote() end, { buf = ev.buf, desc = "Header promote" })
+    vim.keymap.set("n", "<leader>zH", function() require("kraxli.markdown").header_demote() end, { buf = ev.buf, desc = "Header demote" })
   end,
 })
 
@@ -110,11 +110,11 @@ autocmd("CmdwinEnter", {
   desc = "<C-c> copies / <C-v> pastes in the command-line window",
   callback = function(ev)
     vim.keymap.set("n", "<C-c>", function() require("kraxli.utils").copy(vim.api.nvim_get_current_line()) end,
-      { buffer = ev.buf, desc = "Copy command" })
-    vim.keymap.set("x", "<C-c>", "y", { buffer = ev.buf, desc = "Copy selection" })
-    vim.keymap.set("n", "<C-v>", "p", { buffer = ev.buf, desc = "Paste" })
-    vim.keymap.set("x", "<C-v>", "P", { buffer = ev.buf, desc = "Paste over selection" })
-    vim.keymap.set("i", "<C-v>", '<C-r><C-o>"', { buffer = ev.buf, desc = "Paste" })
+      { buf = ev.buf, desc = "Copy command" })
+    vim.keymap.set("x", "<C-c>", "y", { buf = ev.buf, desc = "Copy selection" })
+    vim.keymap.set("n", "<C-v>", "p", { buf = ev.buf, desc = "Paste" })
+    vim.keymap.set("x", "<C-v>", "P", { buf = ev.buf, desc = "Paste over selection" })
+    vim.keymap.set("i", "<C-v>", '<C-r><C-o>"', { buf = ev.buf, desc = "Paste" })
   end,
 })
 

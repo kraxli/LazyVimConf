@@ -98,7 +98,7 @@ return {
             vim.api.nvim_win_set_cursor(0, { s[1], s[2] })
             vim.cmd(s[2] >= #vim.api.nvim_get_current_line() and "startinsert!" or "startinsert")
             vim.schedule(function() require("mini.snippets").default_insert { body = links.body(ft, nil, text) } end)
-          end, { buffer = ev.buf, desc = "Web link from selection" })
+          end, { buf = ev.buf, desc = "Web link from selection" })
         end,
       })
       -- stop all snippet sessions when going back to normal mode (old config)

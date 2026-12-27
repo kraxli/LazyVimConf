@@ -31,7 +31,7 @@ return {
         desc = "Quarto keymaps",
         callback = function(ev)
           local function map(mode, lhs, rhs, desc)
-            vim.keymap.set(mode, lhs, rhs, { buffer = ev.buf, silent = true, desc = desc })
+            vim.keymap.set(mode, lhs, rhs, { buf = ev.buf, silent = true, desc = desc })
           end
           local q = function(fn) return function() require("quarto")[fn]() end end
           map("n", "<leader>qp", q "quartoPreview", "󰐗 Quarto preview")

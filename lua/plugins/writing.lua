@@ -64,7 +64,7 @@ return {
           cmd("Pv", "MarkdownPreviewToggle")
           cmd("PreviewClose", "MarkdownPreviewStop")
           cmd("Pc", "MarkdownPreviewStop")
-          vim.keymap.set("n", "<leader>V", "<cmd>MarkdownPreviewToggle<CR>", { buffer = ev.buf, desc = "Preview" })
+          vim.keymap.set("n", "<leader>V", "<cmd>MarkdownPreviewToggle<CR>", { buf = ev.buf, desc = "Preview" })
         end,
       })
     end,

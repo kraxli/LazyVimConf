@@ -1,1 +1,5 @@
-return { evenBetterToml = { schema = { catalogs = { "https://www.schemastore.org/api/json/catalog.json" } } } }
+return {
+  settings = {
+    evenBetterToml = { schema = { catalogs = { "https://www.schemastore.org/api/json/catalog.json" } } },
+  },
+}

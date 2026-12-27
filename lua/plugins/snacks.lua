@@ -193,7 +193,7 @@ return {
         desc = "q deletes the buffer",
         callback = function(ev)
           if vim.bo[ev.buf].buftype == "" then
-            vim.keymap.set("n", "q", function() Snacks.bufdelete() end, { buffer = ev.buf, desc = "Delete buffer" })
+            vim.keymap.set("n", "q", function() Snacks.bufdelete() end, { buf = ev.buf, desc = "Delete buffer" })
           end
         end,
       })

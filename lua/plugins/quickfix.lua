@@ -32,8 +32,8 @@ return {
         pattern = "qf",
         desc = "Open quickfix entries in splits (old nvim-bqf func_map)",
         callback = function(ev)
-          vim.keymap.set("n", "-", function() open_entry "split" end, { buffer = ev.buf, desc = "Open in split" })
-          vim.keymap.set("n", "|", function() open_entry "vsplit" end, { buffer = ev.buf, desc = "Open in vsplit" })
+          vim.keymap.set("n", "-", function() open_entry "split" end, { buf = ev.buf, desc = "Open in split" })
+          vim.keymap.set("n", "|", function() open_entry "vsplit" end, { buf = ev.buf, desc = "Open in vsplit" })
         end,
       })
     end,

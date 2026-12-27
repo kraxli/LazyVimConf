@@ -1,7 +1,7 @@
 -- window navigation / resizing (kitty aware)
 -- smart-splits v2: `at_edge` moved to `move.at_edge`; kitty support is the separate backend-kitty plugin
 return {
-  "mrjones2014/smart-splits.nvim",
+  "smart-splits-nvim/smart-splits.nvim", -- new repository (was mrjones2014/smart-splits.nvim)
   lazy = false,
   dependencies = {
     {

@@ -42,7 +42,7 @@ Legend:
 | `<Tab>` (normal + insert) | NES jump/apply, else `:Oil` | NES jump/apply, else `<Tab>` | **no NES** while `vim.g.kraxli_tab_nes = false` (options.lua, default; NES via `<leader>ae`); `true` = LazyVim default; **no Oil** (user request) | Changed (option) |
 | `<M-BS>` (normal) | — | — | toggle Oil (was `<C-Tab>`, which the terminal does not send; in oil buffers `<C-Tab>` still = close, `<Tab>` is no longer close) | Added (user request) |
 | `<leader>O` (normal) | — | — | toggle Oil (same as `<M-BS>`) | Added (user request) |
-| `<BS>` / `<S-BS>` (normal) | `<M-BS>` = previous position (`<C-o>`) | — (native `<BS>`: left) | `<BS>` = previous position (`<C-o>`), `<S-BS>` = next position (`<C-i>`); `<M-BS>` dropped in normal mode (as `<Esc><BS>` it still jumps back); insert `<M-BS>` = delete previous word (`<C-w>`, like bash/zsh) (user request) | Changed |
+| `<M-BS>` (normal / insert) | `<M-BS>` = previous position (`<C-o>`) | — | dropped in normal mode (previous / next position = `<M-Left>` / `<M-Right>`, `<C-o>` / `<C-i>`); insert `<M-BS>` = delete previous word (`<C-w>`, like bash/zsh) (user request) | Changed |
 | `<C-s>` (i, n, x, s) | not mapped (native signature help kept on purpose) | save | **unmapped** again | LazyVim override |
 | `<A-j>` / `<A-k>` (insert) | not mapped (blink copilot keys fall back to nothing) | move line | **unmapped in insert**; normal/visual line-move kept | LazyVim override |
 | `s` / `S` (n, x, o) | free (vim-sandwich `sa`/`sd`/`sr` prefix) | flash jump / flash treesitter | `s*` = surround (mini.surround: `sa`, `sd`, `sr`, `sf`, `sF`, `sh`, `sn`); flash jump → `gs`, flash treesitter → `gS` | Moved |

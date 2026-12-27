@@ -1,5 +1,5 @@
 {
-  "LazyVim": { "branch": "main", "commit": "855de2264b7522ee0946c75127acc2ddca674e1b" },
+  "LazyVim": { "branch": "main", "commit": "3160cd5e6ad979e7da9130e5b96e32e25ace771b" },
   "R.nvim": { "branch": "main", "commit": "ba2ae4fcc72f1b9734478680fd310623dadb6947" },
   "SchemaStore.nvim": { "branch": "main", "commit": "1d0f91de33e3c508cd872129332704a4201d262c" },
   "async.nvim": { "branch": "main", "commit": "028d843a892b4920d8306216369aeee9fbcebae5" },

@@ -630,7 +630,12 @@ that is false here), in files that aren't loaded (`*.lua_`, `*.luaX`), or in the
   - `^` and `$` behave as before (special in both modes).
   - In `:s` replacements, `&` is the whole match and `~` is the previous replacement. For a literal
     `&`/`~`, write `\&`/`\~` (nomagic was the other way round).
-  - To get the old literal-by-default search for a single pattern, start it with `\V` ("very nomagic"),
-    e.g. `/\Va.b*c`. `\M` gives exactly the old nomagic rules for that pattern.
+  - The old literal-by-default rules for a single pattern: start it with `\M` (nomagic: only `^`, `$`
+    and `\` are special, everything else is literal unless escaped), e.g. `/\Ma.b*c`.
   - Plugin regexes (vim.regex, `vim.fn.search`, `matchstr`, … in grug-far, telekasten, bullets,
     flash, …) now run with the semantics they were written for.
+  - **Literal search by default** (user request, 2026-12-28; same in AstroNvim): `/` and `?` in normal
+    mode type `/\M` / `?\M`, and `/` after `:s`, `:%s`, `:'<,'>s` (also with line numbers) adds `\M` to the
+    pattern (= the old `magic = false` rules). So `/a.b*` and `:%s/a.b/X/` match only that text; `\.` = any
+    character, `\*` = repeat, `\[…\]` = set. Delete the `\M` for a regex search.
+    Not affected: `:g/`, `:vimgrep`, `*` / `#`, operator searches (`d/…`), `:s` with another delimiter (`:s#…#`).

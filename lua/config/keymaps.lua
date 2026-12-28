@@ -39,6 +39,15 @@ map("n", "c:", "q:", { desc = "Command-line window" })
 -- <C-c> on the command line (: / search) copies what is typed so far and keeps editing (default: abort;
 -- <Esc> still aborts). <C-v> keeps the terminal's paste / literal insert.
 map("c", "<C-c>", function() require("kraxli.utils").copy(vim.fn.getcmdline()) end, { desc = "Copy command line" })
+-- literal search by default ('magic' stays on; user request, 2026-12-28): / and ? start with \M (nomagic), and
+-- so does the pattern of :s/, :%s/, :'<,'>s/. \M: only ^ $ and \ are special, everything else is literal unless
+-- escaped (\. any character, \* repeat, \[ \] set); delete the \M for a regex search
+map("n", "/", "/\\M", { desc = "Search forward (literal)" })
+map("n", "?", "?\\M", { desc = "Search backward (literal)" })
+map("c", "/", function()
+  if vim.fn.getcmdtype() == ":" and vim.fn.getcmdline():match("^['<>%d,$%%]*s$") then return "/\\M" end
+  return "/"
+end, { expr = true, desc = "Literal :s pattern" })
 map("n", "X", "<nop>") -- old effective behaviour (see DEVIATIONS.md)
 map("n", "-", "<C-x>", { desc = "Decrement number" })
 map("n", "+", "<C-a>", { desc = "Increment number" })

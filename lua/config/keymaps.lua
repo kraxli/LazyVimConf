@@ -8,7 +8,6 @@ local map = vim.keymap.set
 local del = function(modes, lhs) pcall(vim.keymap.del, modes, lhs) end
 local utils = function() return require "kraxli.utils" end
 
-require "kraxli.commands"
 pcall(function() require("kraxli.confirm_popup").setup() end) -- popup for "Save changes?" prompts
 
 -- LazyVim core keymaps removed / moved --------------------------------------------
@@ -33,12 +32,12 @@ map("n", "<leader>Q", function() require("kraxli.confirm_popup").quit_all() end,
 map("n", "q", "<nop>", { desc = "(disabled; Q records)" })
 map("n", "Q", "q", { desc = "Record macro" })
 map("n", "gQ", "@q", { desc = "Play macro q" })
--- `q:` -> ":" (old config) made `q` wait timeoutlen before closing a buffer; command history: <leader>:
--- map("n", "q:", ":", { desc = "Command line" })
-map("n", "c:", "q:", { desc = "Command-line window" })
--- <C-c> on the command line (: / search) copies what is typed so far and keeps editing (default: abort;
+-- `q:` -> ":" (old config) made `q` wait timeoutlen before closing a buffer;  history: <leader>:
+-- map("n", "q:", ":", { desc = " line" })
+map("n", "c:", "q:", { desc = "-line window" })
+-- <C-c> on the  line (: / search) copies what is typed so far and keeps editing (default: abort;
 -- <Esc> still aborts). <C-v> keeps the terminal's paste / literal insert.
-map("c", "<C-c>", function() require("kraxli.utils").copy(vim.fn.getcmdline()) end, { desc = "Copy command line" })
+map("c", "<C-c>", function() require("kraxli.utils").copy(vim.fn.getcmdline()) end, { desc = "Copy  line" })
 -- literal search by default ('magic' stays on; user request, 2026-12-28): / and ? start with \M (nomagic), and
 -- so does the pattern of :s/, :%s/, :'<,'>s/. \M: only ^ $ and \ are special, everything else is literal unless
 -- escaped (\. any character, \* repeat, \[ \] set); delete the \M for a regex search
@@ -132,3 +131,7 @@ map("n", "<leader>yr", function() utils().copy_relative_path() end, { silent = t
 map("n", "<leader>uW", "<cmd>keeppatterns %substitute/\\s\\+$//e<CR>", { desc = "Clear postspace" })
 map("n", "<leader>zw", "<cmd>keeppatterns %substitute/\\s\\+$//e<CR>", { desc = "Clear postspace" })
 map("n", "<leader>zb", function() utils().insert_list_bullet() end, { desc = "Set bullet" })
+
+-- register which-key ---------------------------------------------------------------------------
+-- TODO: add "c:" to which-key (command history)
+
